@@ -8,7 +8,21 @@
 
 **Publication déclarée par l'utilisateur** : premier commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés ; push réussi sur `main` dans [le dépôt commun Montrac](https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac). **Confirmé localement** : le commit, son message et les 79 fichiers suivis correspondent. Le push et le résultat Ubuntu sont enregistrés tels que fournis ; aucune vérification distante ni relance des tests par l'agent lors de cette mise à jour.
 
-**Prochaine étape** : valider installation, compilation et les 63 tests depuis un clone vierge, sans réutiliser le venv, le wheelhouse, les artefacts ROS ou les états du poste initial ; puis préparer l'intégration avec les composants des collègues. Aucun accès aux automates physiques. Aucun commit ni push automatique.
+**Validation depuis un clone vierge — résultat fourni par l'utilisateur** : Ubuntu 24.04 / ROS 2 Jazzy, dossier indépendant `~/montrac_validation/montrac`, commit testé **67df08b**.
+
+| Étape | Résultat fourni |
+|---|---|
+| `git clone` | Réussi |
+| `bash scripts/bootstrap_clone.sh` | Réussi : téléchargement des dépendances et création d'un nouveau venv |
+| `bash scripts/build_ros.sh` | Deux packages compilés en 13 secondes |
+| `bash scripts/validate_direct.sh` | **63 passed in 13.31s**, TCP/DDS inclus |
+| Indépendance | Aucun venv ni artefact de compilation repris du dépôt initial |
+
+**Avertissement déclaré par l'utilisateur** : pip a signalé une dépendance système PyTables/blosc2 ; aucune conséquence constatée sur la compilation ou les tests. Cet avertissement est consigné sans modifier les paquets système ; sa cause précise et ses versions ne sont pas établies par ce compte rendu.
+
+**Confirmé localement** : HEAD correspond à `67df08b` (`Document successful direct bridge integration tests`) ; scripts, points d'entrée et arguments de démonstration vérifiés. Les résultats du clone sont fournis par l'utilisateur ; l'agent n'a ni effectué ce clone ni relancé les essais réseau pendant cette mise à jour.
+
+**Prochaine étape** : démonstration manuelle des interfaces ROS 2 avec le faux automate, selon les commandes du [README](../README.md). L'intégration avec les composants des collègues viendra ensuite. Aucun accès matériel ; aucun commit ni push automatique.
 
 ## Historique des vérifications de l’agent dans le sandbox
 
@@ -28,7 +42,7 @@ Les cas sans réseau couvrent le YAML et le profil matériel interdit, l'inventa
 
 **Dernière vérification YAML** : deux profils fictifs indépendants relus depuis le disque, toutes les adresses déplacées, blocs espacés, polarités inversées, décalage PDU 7 ; contrôle des 28 commandes et 26 lectures logiques par profil avec doublures unitaires. Ports, Unit IDs, timeouts, namespaces et chemins d'incertitude distincts vérifiés. Substitutions launch vérifiées sans DDS. L’essai réel `yaml-remapped` avait échoué au bind 127.0.0.1:0 dans le sandbox (un échec, quatre désélectionnés) ; il est désormais inclus dans les 63 tests réussis depuis Ubuntu.
 
-## Prochaine validation : clone vierge
+## Procédure de répétition : clone vierge (validation acquise sur 67df08b)
 
 Sur Ubuntu 24.04 / ROS 2 Jazzy avec les prérequis apt du [README](../README.md), dans un nouvel emplacement sans copie d'artefacts locaux :
 
@@ -42,7 +56,7 @@ source scripts/ros_env.sh
 bash scripts/validate_direct.sh
 ```
 
-**À valider** : création du venv et téléchargement depuis l'index pip sans wheelhouse initial, compilation des deux packages, puis succès des 63 tests sans skip. Consigner la révision effectivement testée, les commandes, les résultats et les éventuelles limites. Aucun résultat de clone vierge n'est encore fourni. Ensuite, préparer l'intégration avec les composants des collègues suivant [TEAM_INTEGRATION](TEAM_INTEGRATION.md), en conservant les interfaces communes et l'isolation locale. Aucun accès matériel autorisé.
+**Résultat acquis selon l'utilisateur** : toutes ces étapes ont réussi dans le clone indépendant au commit 67df08b, avec les résultats détaillés ci-dessus. Pour une répétition future, consigner de nouveau la révision et les résultats effectivement obtenus. La prochaine étape est la démonstration manuelle décrite dans le [README](../README.md), puis l'intégration avec les collègues selon [TEAM_INTEGRATION](TEAM_INTEGRATION.md). Aucun accès matériel autorisé.
 
 ## Commandes de répétition sous Ubuntu
 

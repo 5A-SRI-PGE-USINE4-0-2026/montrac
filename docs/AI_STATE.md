@@ -1,16 +1,28 @@
-# État courant — validation Ubuntu réussie et dépôt publié (8 décembre 2026)
+# État courant — clone vierge validé, démonstration manuelle à réaliser (8 décembre 2026)
 
-**Résultat fourni par l'utilisateur depuis Ubuntu** : `bash scripts/validate_direct.sh` → **63 passed in 13.31s**. La suite directe complète est réussie : 58 tests sans sockets et cinq essais réels PyModbus/TCP, dont l'intégration ROS/DDS et la cartographie déplacée par YAML. Ce résultat valide les scénarios locaux fictifs de cette suite, sans validation matérielle.
+**Validation depuis un clone vierge — résultat fourni par l'utilisateur** : Ubuntu 24.04 / ROS 2 Jazzy, dossier indépendant `~/montrac_validation/montrac`, commit testé **67df08b**.
 
-**Publication déclarée par l'utilisateur** : premier commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés ; push réussi sur `main` dans [le dépôt commun Montrac](https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac). **Confirmé localement** : le commit, son message et les 79 fichiers suivis correspondent. Le push et le résultat Ubuntu sont enregistrés tels que fournis ; aucune vérification distante ni relance des tests par l'agent lors de cette mise à jour.
+| Étape | Résultat fourni |
+|---|---|
+| `git clone` | Réussi |
+| `bash scripts/bootstrap_clone.sh` | Réussi : téléchargement des dépendances et création d'un nouveau venv |
+| `bash scripts/build_ros.sh` | Deux packages compilés en 13 secondes |
+| `bash scripts/validate_direct.sh` | **63 passed in 13.31s**, TCP/DDS inclus |
+| Indépendance | Aucun venv ni artefact de compilation repris du dépôt initial |
 
-**Prochaine étape** : valider installation, compilation et les 63 tests depuis un clone vierge, sans réutiliser le venv, le wheelhouse, les artefacts ROS ou les états du poste initial ; puis préparer l'intégration avec les composants des collègues. Aucun accès aux automates physiques. Aucun commit ni push automatique.
+**Avertissement déclaré par l'utilisateur** : pip a signalé une dépendance système PyTables/blosc2 ; aucune conséquence constatée sur la compilation ou les tests. Cet avertissement est consigné sans modifier les paquets système ; sa cause précise et ses versions ne sont pas établies par ce compte rendu.
 
-**Travaux de cette mise à jour** : README, présent état, plan de validation et rapports d'implémentation/publication actualisés. Aucune modification du code fonctionnel, des tests, configurations, scripts ou interfaces. Les échecs de socket antérieurs décrivent seulement les limites des essais de l'agent ; ils ne constituent plus un blocage de la validation directe, réalisée avec succès depuis Ubuntu.
+**Confirmé localement** : HEAD correspond à `67df08b` (`Document successful direct bridge integration tests`) ; scripts, points d'entrée et arguments de démonstration vérifiés. Les résultats du clone sont fournis par l'utilisateur ; l'agent n'a ni effectué ce clone ni relancé les essais réseau pendant cette mise à jour.
 
-**Confirmé localement — contrôle documentaire** : cinq documents seulement modifiés ; code, tests, scripts et YAML inchangés. `git diff --check`, liens locaux et blocs Markdown vérifiés ; 79 fichiers suivis, aucune modification indexée et HEAD toujours 50ab91c. Aucune relance des tests nécessaire pour cette mise à jour documentaire.
+**Publication antérieure déclarée par l'utilisateur** : premier commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés et push réussi sur main dans `https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac`. Le clone testé porte maintenant sur `67df08b` ; ne pas confondre cette révision avec celle du premier commit.
 
-**À valider** : reproductibilité depuis clone vierge, puis contrats et procédures d'intégration avec les collègues. L'ancienne architecture action/34 mots/SQLite reste suspendue. La réussite fictive ne valide aucune adresse, câblage, séquence Ladder ou condition de sécurité physique ; le profil matériel reste interdit. La licence collective et les droits des documents dérivés ne sont pas établis par le résultat de tests ni par le push.
+**Décision et suite autorisée** : validation depuis clone vierge acquise selon les résultats Ubuntu fournis. Prochaine étape : démonstration manuelle ROS 2 avec le serveur fictif direct, dans le clone validé ; protocole exact à quatre terminaux dans README. Observer connection_state, A1 droite/gauche, autorisation ST1 et injections PS/CP/CPI. L'intégration avec les composants des collègues viendra ensuite ; aucun orchestrateur ou Gazebo implémenté par cette mise à jour.
+
+**Travaux de cette mise à jour** : README, présent état, VALIDATION_PLAN et rapports d'implémentation/publication mis à jour. Commandes existantes vérifiées via setup.py, YAML, launch, ros_env.sh, index des exécutables ROS, aide du serveur, arguments launch et aide de topic echo (filter/once/timeout). Aucun lancement du serveur ou du driver par l'agent. Aucun code fonctionnel, test, script, YAML ou interface modifié ; aucune dépendance installée ou modifiée. Aucun commit/push automatique.
+
+**Confirmé localement — contrôle final** : seuls les cinq documents annoncés sont modifiés ; code, tests, scripts, YAML et interfaces inchangés. `git diff --check`, liens locaux, blocs Markdown, syntaxe Bash et injection Python du README vérifiés. Aucune modification indexée ; HEAD reste 67df08b. Aucun test réseau relancé pour cette mise à jour documentaire.
+
+**Limites** : aucune démonstration manuelle encore rapportée. Tous les essais restent fictifs, en boucle locale 127.0.0.1 ; le profil matériel est interdit à l'exécution. Ne jamais effacer ou déplacer un marqueur d'incertitude pour permettre un nouvel ordre, ni renvoyer automatiquement un ordre incertain. L'ancienne architecture action/34 mots/SQLite reste suspendue. La licence collective et les droits des documents dérivés ne sont pas établis par les tests ou le push.
 
 ## Historique conservé — états antérieurs remplacés par l'état courant ci-dessus
 

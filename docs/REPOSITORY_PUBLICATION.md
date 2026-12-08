@@ -6,7 +6,21 @@
 
 **Publication déclarée par l'utilisateur** : premier commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés ; push réussi sur `main` dans [le dépôt commun Montrac](https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac). **Confirmé localement** : le commit, son message et les 79 fichiers suivis correspondent. Le push et le résultat Ubuntu sont enregistrés tels que fournis ; aucune vérification distante ni relance des tests par l'agent lors de cette mise à jour.
 
-**Prochaine étape** : valider installation, compilation et les 63 tests depuis un clone vierge, sans réutiliser le venv, le wheelhouse, les artefacts ROS ou les états du poste initial ; puis préparer l'intégration avec les composants des collègues. Aucun accès aux automates physiques. Aucun commit ni push automatique.
+**Validation depuis un clone vierge — résultat fourni par l'utilisateur** : Ubuntu 24.04 / ROS 2 Jazzy, dossier indépendant `~/montrac_validation/montrac`, commit testé **67df08b**.
+
+| Étape | Résultat fourni |
+|---|---|
+| `git clone` | Réussi |
+| `bash scripts/bootstrap_clone.sh` | Réussi : téléchargement des dépendances et création d'un nouveau venv |
+| `bash scripts/build_ros.sh` | Deux packages compilés en 13 secondes |
+| `bash scripts/validate_direct.sh` | **63 passed in 13.31s**, TCP/DDS inclus |
+| Indépendance | Aucun venv ni artefact de compilation repris du dépôt initial |
+
+**Avertissement déclaré par l'utilisateur** : pip a signalé une dépendance système PyTables/blosc2 ; aucune conséquence constatée sur la compilation ou les tests. Cet avertissement est consigné sans modifier les paquets système ; sa cause précise et ses versions ne sont pas établies par ce compte rendu.
+
+**Confirmé localement** : HEAD correspond à `67df08b` (`Document successful direct bridge integration tests`) ; scripts, points d'entrée et arguments de démonstration vérifiés. Les résultats du clone sont fournis par l'utilisateur ; l'agent n'a ni effectué ce clone ni relancé les essais réseau pendant cette mise à jour.
+
+**Prochaine étape** : démonstration manuelle des interfaces ROS 2 avec le faux automate, selon les commandes du [README](../README.md). L'intégration avec les composants des collègues viendra ensuite. Aucun accès matériel ; aucun commit ni push automatique.
 
 Les vérifications de préparation ci-dessous sont conservées comme historique. L'index vide et l'absence de commit/remote décrivaient uniquement l'examen initial ; la publication initiale est désormais réalisée. Aucun travail de collègue récupéré ou modifié par cette mise à jour.
 
@@ -57,7 +71,7 @@ Les noms de marqueurs choisis librement ne peuvent pas tous être reconnus par u
 
 ## Historique des vérifications de préparation effectuées par l’agent
 
-Les refus de socket ci-dessous sont des résultats antérieurs du sandbox ; la validation TCP/DDS directe a depuis réussi sous Ubuntu. La validation depuis clone vierge reste à effectuer.
+Les refus de socket ci-dessous sont des résultats antérieurs du sandbox ; la validation TCP/DDS directe a depuis réussi sous Ubuntu. La validation depuis clone vierge a également réussi sur 67df08b selon les résultats Ubuntu consignés en tête de ce rapport.
 
 - Compilation `bash scripts/build_ros.sh` : **deux packages réussis, 2,54 s**.
 - Direct sans sockets + non-régression unitaire : **131 réussites, 1,63 s** (56 directs, 48 Python historiques, 27 ROS historiques).
@@ -71,7 +85,7 @@ Les refus de socket ci-dessous sont des résultats antérieurs du sandbox ; la v
 
 **Installation neuve testée partiellement** : copie des seuls fichiers candidats vers `.runtime/repository_preparation/clone`, création d'un nouveau `.venv` via `/usr/bin/python3`, sans ancien venv ni wheelhouse. Le bootstrap atteint pip puis échoue : `Could not fetch URL`, `NewConnectionError`, puis `No matching distribution found for pymodbus==3.16.2`. L'échec d'accès à l'index ne prouve pas l'absence publique de cette version. Aucun recours au wheelhouse pour masquer le blocage, aucune installation système ni modification du venv initial. Le test ne valide donc pas encore l'installation complète depuis un clone.
 
-**Résultat fourni depuis Ubuntu, reçu après la préparation** : **63 passed in 13.31s** avec `bash scripts/validate_direct.sh`, TCP/DDS inclus. Seule la validation complète depuis un clone vierge reste à réaliser avant l’intégration avec les collègues.
+**Résultat fourni depuis Ubuntu, reçu après la préparation** : **63 passed in 13.31s** avec `bash scripts/validate_direct.sh`, TCP/DDS inclus. La validation complète depuis un clone vierge a depuis réussi sur 67df08b ; prochaine étape : démonstration manuelle avant l’intégration avec les collègues.
 
 ## Portabilité et installation depuis un clone
 
@@ -108,4 +122,4 @@ Seuls des tests et documents sélectionnés existants sont complétés dans cett
 
 **Déclaré par l'utilisateur** : commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés et push réussi sur `main`. Les anciennes instructions de création du dépôt et de premier push sont remplacées par cet enregistrement : ne pas recréer le remote ou le commit initial.
 
-**Suite autorisée** : validation depuis clone vierge selon le [plan de validation](VALIDATION_PLAN.md), puis intégration avec les composants des collègues. Cette mise à jour reste locale et non commitée ; aucun commit ni push automatique. Ne pas forcer de push et préserver les contributions des collègues. Aucun accès aux automates physiques.
+**Suite autorisée** : démonstration manuelle ROS 2 avec le faux automate selon le [README](../README.md), puis intégration avec les composants des collègues. La validation depuis clone vierge est acquise selon les résultats utilisateur sur 67df08b. Cette mise à jour reste locale et non commitée ; aucun commit ni push automatique. Ne pas forcer de push et préserver les contributions des collègues. Aucun accès aux automates physiques.

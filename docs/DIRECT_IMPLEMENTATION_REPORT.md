@@ -6,7 +6,21 @@
 
 **Publication déclarée par l'utilisateur** : premier commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés ; push réussi sur `main` dans [le dépôt commun Montrac](https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac). **Confirmé localement** : le commit, son message et les 79 fichiers suivis correspondent. Le push et le résultat Ubuntu sont enregistrés tels que fournis ; aucune vérification distante ni relance des tests par l'agent lors de cette mise à jour.
 
-**Prochaine étape** : valider installation, compilation et les 63 tests depuis un clone vierge, sans réutiliser le venv, le wheelhouse, les artefacts ROS ou les états du poste initial ; puis préparer l'intégration avec les composants des collègues. Aucun accès aux automates physiques. Aucun commit ni push automatique.
+**Validation depuis un clone vierge — résultat fourni par l'utilisateur** : Ubuntu 24.04 / ROS 2 Jazzy, dossier indépendant `~/montrac_validation/montrac`, commit testé **67df08b**.
+
+| Étape | Résultat fourni |
+|---|---|
+| `git clone` | Réussi |
+| `bash scripts/bootstrap_clone.sh` | Réussi : téléchargement des dépendances et création d'un nouveau venv |
+| `bash scripts/build_ros.sh` | Deux packages compilés en 13 secondes |
+| `bash scripts/validate_direct.sh` | **63 passed in 13.31s**, TCP/DDS inclus |
+| Indépendance | Aucun venv ni artefact de compilation repris du dépôt initial |
+
+**Avertissement déclaré par l'utilisateur** : pip a signalé une dépendance système PyTables/blosc2 ; aucune conséquence constatée sur la compilation ou les tests. Cet avertissement est consigné sans modifier les paquets système ; sa cause précise et ses versions ne sont pas établies par ce compte rendu.
+
+**Confirmé localement** : HEAD correspond à `67df08b` (`Document successful direct bridge integration tests`) ; scripts, points d'entrée et arguments de démonstration vérifiés. Les résultats du clone sont fournis par l'utilisateur ; l'agent n'a ni effectué ce clone ni relancé les essais réseau pendant cette mise à jour.
+
+**Prochaine étape** : démonstration manuelle des interfaces ROS 2 avec le faux automate, selon les commandes du [README](../README.md). L'intégration avec les composants des collègues viendra ensuite. Aucun accès matériel ; aucun commit ni push automatique.
 
 Les sections d’implémentation et de conservation ci-dessous décrivent la phase initiale ; les résultats actuels sont ceux de la présente section.
 
@@ -56,7 +70,7 @@ Conservation vérifiable avant intervention : 60 fichiers dans `preservation/dir
 
 **Résultat courant fourni par l’utilisateur depuis Ubuntu** : `bash scripts/validate_direct.sh` → **63 passed in 13.31s**, dont les cinq essais réseau réels. Les anciens résultats du protocole à 34 mots restent distincts et ne sont pas utilisés pour valider la voie directe.
 
-**Commandes de répétition, notamment depuis le prochain clone vierge** :
+**Commandes de répétition (clone vierge déjà validé sur 67df08b)** :
 
 ```bash
 bash scripts/build_ros.sh
