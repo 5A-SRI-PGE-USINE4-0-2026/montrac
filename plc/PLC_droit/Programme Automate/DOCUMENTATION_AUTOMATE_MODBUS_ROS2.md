@@ -17,13 +17,12 @@
 5. [Règles de Sécurité & Points de Vigilance pour ROS 2](#5-règles-de-sécurité--points-de-vigilance-pour-ros-2)
 6. [Table Complète des Entrées / Sorties Matérielles (`%I` / `%Q`)](#6-table-complète-des-entrées--sorties-matérielles-i--q)
 7. [Guide d'Intégration ROS 2 (Modbus TCP)](#7-guide-dintégration-ros-2-modbus-tcp)
-8. [Importer les Commentaires de Variables dans Unity Pro](#8-importer-les-commentaires-de-variables-dans-unity-pro)
 
 ---
 
 ## 1. Vue d'ensemble & Architecture Matérielle
 
-L'automate `automate_droit_staubli` assure l'interface temps réel bas niveau entre les capteurs/actionneurs de la moitié gauche de la maquette Montrac (vue simulation CoppeliaSim) et un superviseur haut niveau (**ROS 2**) communiquant en **Modbus TCP**.
+L'automate `automate_droit_staubli` assure l'interface temps réel bas niveau entre les capteurs/actionneurs de la moitié gauche de la maquette Montrac communiquant en **Modbus TCP**.
 
 Son rôle est volontairement modulaire et découplé :
 - **Exposer tous les capteurs** (présence amont `PS`, présence aval `CP`, indexage `CPI`, fins de course aiguillages `D*D`/`D*G`) en lecture dans des mots mémoire `%MW`.
@@ -59,7 +58,7 @@ Son rôle est volontairement modulaire et découplé :
 
 Les navettes autonomes circulent **toujours dans le sens inverse des aiguilles d'une montre** (sens anti-horaire) dès la mise sous tension, sauf lorsqu'elles sont bloquées par un stop `STi` actif (`0`) ou détectent une autre navette devant elles (capteur anti-collision embarqué).
 
-Cet automate contrôle les **4 aiguillages (`A1`, `A2`, `A11`, `A12`)**, les **10 zones de stop (`PS1..5`, `PS20..24`)**, les **4 capteurs aval (`CP1`, `CP2`, `CP9`, `CP10`)** et les **4 zones d'indexage (`P1`, `P2`, `P3`, `P4`)** desservies par les robots **Kuka (Robot 1)** et **Stäubli (Robot 2)**.
+Cet automate contrôle les **4 aiguillages (`A1`, `A2`, `A11`, `A12`)**, les **10 zones de stop (`PS1..5`, `PS20..24`)**, les **4 capteurs aval (`CP1`, `CP2`, `CP9`, `CP10`)** et les **4 zones d'indexage (`P1`, `P2`, `P3`, `P4`)** desservies par les robots **Yaskawa (Robot 1)** et **Stäubli (Robot 2)**.
 
 ```mermaid
 flowchart LR
@@ -82,12 +81,12 @@ flowchart LR
 
 ### Correspondance Postes de travail ↔ Robots ↔ Capteurs / Actionneurs
 
-| Poste | Robot | Rail | Capteur présence | Stop | Indexage (actionneur) | Indexage (capteur) | Rôle particulier (atelier) |
+| Poste | Robot | Rail | Capteur présence | Stop | Indexage (actionneur) | Indexage (capteur) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **P1** | Robot 1 (Kuka) | `SR1` | `PS22` (`%MW127`) | `ST22` (`%MW117`) | `PI8` (`%MW153`) | `CPI8` (`%MW133`) | Usinage / transfert Robot 1 |
-| **P2** | Robot 1 (Kuka) | `SR1` | `PS21` (`%MW126`) | `ST21` (`%MW116`) | `PI7` (`%MW152`) | `CPI7` (`%MW132`) | Usinage / transfert Robot 1 |
-| **P3** | Robot 2 (Stäubli) | `SR2` | `PS2` (`%MW121`) | `ST2` (`%MW111`) | `PI1` (`%MW150`) | `CPI1` (`%MW130`) | Usinage + évacuation produits |
-| **P4** | Robot 2 (Stäubli) | `SR2` | `PS3` (`%MW122`) | `ST3` (`%MW112`) | `PI2` (`%MW151`) | `CPI2` (`%MW131`) | Usinage / transfert Robot 2 |
+| **P1** | Robot 1 (Yaskawa) | `SR1` | `PS22` (`%MW127`) | `ST22` (`%MW117`) | `PI8` (`%MW153`) | `CPI8` (`%MW133`) |
+| **P2** | Robot 1 (Yaskawa) | `SR1` | `PS21` (`%MW126`) | `ST21` (`%MW116`) | `PI7` (`%MW152`) | `CPI7` (`%MW132`) |
+| **P3** | Robot 2 (Stäubli) | `SR2` | `PS2` (`%MW121`) | `ST2` (`%MW111`) | `PI1` (`%MW150`) | `CPI1` (`%MW130`) |
+| **P4** | Robot 2 (Stäubli) | `SR2` | `PS3` (`%MW122`) | `ST3` (`%MW112`) | `PI2` (`%MW151`) | `CPI2` (`%MW131`) |
 
 ### Convention d'orientation des 4 aiguillages (`A1`, `A2`, `A11`, `A12`)
 
@@ -119,50 +118,7 @@ Le programme exécuté dans la tâche principale cyclique **`MAST`** est découp
 
 Les 4 sections d'aiguillage implémentent exactement la même logique Ladder à 4 réseaux :
 
-```text
-Réseau 1 — Rotation Droite & Auto-acquittement :
-  |---[ modbusAiD ]---+---[ DiD ]---[ OPERATE: modbusAiD := 0; ]---|
-  |                   |
-  |                   +---[/DiD ]--------------------------( RiD )-|
-
-Réseau 2 — Rotation Gauche & Auto-acquittement :
-  |---[ modbusAiG ]---+---[ DiG ]---[ OPERATE: modbusAiG := 0; ]---|
-  |                   |
-  |                   +---[/DiG ]--------------------------( RiG )-|
-
-Réseau 3 — Déverrouillage automatique pendant un mouvement :
-  |---[ modbusAiD ]---+------------------------------------( Di  )-|
-  |                   |
-  |---[ modbusAiG ]---+
-
-Réseau 4 — Verrouillage automatique au repos :
-  |---[/modbusAiD ]---[/modbusAiG ]------------------------( Vi  )-|
-```
-
-#### Chronogramme d'une commande d'aiguillage vue de ROS 2
-
-```mermaid
-sequenceDiagram
-    participant ROS2 as Nœud ROS 2 (Modbus Client)
-    participant PLC as Automate M340 (Section aiguillageAi)
-    participant HW as Aiguillage Pneumatique Ai
-
-    Note over ROS2: Vérifier absence de navette<br/>et commande opposée == 0
-    ROS2->>PLC: FC06 : modbusAiD = 1
-    PLC->>HW: Vi = 0, Di = 1 (déverrouille), RiD = 1 (tourne à droite)
-    loop Polling FC03
-        ROS2->>PLC: Lecture modbusAiD & modbusDiD
-        PLC-->>ROS2: modbusAiD = 1, modbusDiD = 0
-    end
-    HW-->>PLC: Fin de course DiD = 1
-    PLC->>PLC: Auto-reset : modbusAiD := 0
-    PLC->>HW: RiD = 0, Di = 0, Vi = 1 (verrouillage automatique)
-    ROS2->>PLC: Lecture modbusAiD & modbusDiD
-    PLC-->>ROS2: modbusAiD = 0, modbusDiD = 1
-    Note over ROS2: Attendre ~150-300 ms (verrouillage Vi)<br/>puis ouvrir le stop amont ST
-```
-
-> **Note sur les variables internes non utilisées** : Deux variables `BOOL` non localisées (`Presence` et `FinSTop`) existent dans le dictionnaire Unity Pro mais ne sont appelées par aucune des 11 sections actives. Elles peuvent être ignorées par ROS 2.
+<img width="641" height="358" alt="image" src="https://github.com/user-attachments/assets/ac22a27a-7a3e-4367-94c3-0fbb570145cd" />
 
 ---
 
@@ -470,17 +426,4 @@ class MontracModbusClient:
 
 ---
 
-## 8. Importer les Commentaires de Variables dans Unity Pro
 
-Les fichiers `.stu` de Unity Pro sont des bases de données binaires propriétaires (ObjectStore/eXcelon) dont l'édition binaire directe risquerait de corrompre le projet.  
-Pour injecter proprement les **106 commentaires** dans votre projet Unity Pro sans aucun risque, un fichier natif d'échange de variables Unity Pro (`.xsy`, DTD 41) a été généré et vérifié à 100 % par rapport à votre `.stu` :
-
-- Fichier généré : [`automate_droit_staubli_variables_commentees.xsy`](./automate_droit_staubli_variables_commentees.xsy)
-
-### Procédure d'importation dans Unity Pro (`V12.0`)
-
-1. Ouvrir `automate_droit_staubli.stu` dans **Unity Pro**.
-2. Dans le **Navigateur de projet** (à gauche), faire un clic droit sur **Variables et instances FB** → **Importer...**.
-3. Sélectionner le fichier `automate_droit_staubli_variables_commentees.xsy`.
-4. Dans la boîte de dialogue d'importation (conflit sur variables existantes), choisir **Remplacer tout** (*Replace All*) : les noms, types (`BOOL`/`EBOOL`) et adresses (`%MW`/`%I`/`%Q`) étant strictement identiques à l'existant, Unity Pro mettra simplement à jour le champ **Commentaire** de l'ensemble des 106 variables sans modifier aucune section Ladder.
-5. Vérifier dans l'éditeur de données (**Variables élémentaires**), puis **Régénérer tout le projet** et **Enregistrer**.
