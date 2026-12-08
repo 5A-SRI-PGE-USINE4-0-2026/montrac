@@ -1,12 +1,16 @@
-# Préparation du dépôt GitHub commun — 8 décembre 2026
+# Publication du dépôt GitHub commun — 8 décembre 2026
 
-## État et portée
+## État courant et provenance
 
-**Déclaré par l'utilisateur** : organisation `5A-SRI-PGE-USINE4-0-2026`, dépôt `montrac`, URL cible `https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac`. Préparer uniquement ; arrêt avant commit et push.
+**Résultat fourni par l'utilisateur depuis Ubuntu** : `bash scripts/validate_direct.sh` → **63 passed in 13.31s**. La suite directe complète est réussie : 58 tests sans sockets et cinq essais réels PyModbus/TCP, dont l'intégration ROS/DDS et la cartographie déplacée par YAML. Ce résultat valide les scénarios locaux fictifs de cette suite, sans validation matérielle.
 
-**Confirmé localement** : branche `main` sans commit, index vide et aucun remote à l'examen initial. Aucun commit, push, changement de remote ni indexation effectués. Aucune consultation GitHub distante : existence, contenu, visibilité et droits d'accès au dépôt cible **à valider**. Aucun travail de collègue récupéré ou modifié.
+**Publication déclarée par l'utilisateur** : premier commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés ; push réussi sur `main` dans [le dépôt commun Montrac](https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac). **Confirmé localement** : le commit, son message et les 79 fichiers suivis correspondent. Le push et le résultat Ubuntu sont enregistrés tels que fournis ; aucune vérification distante ni relance des tests par l'agent lors de cette mise à jour.
 
-## Arborescence candidate
+**Prochaine étape** : valider installation, compilation et les 63 tests depuis un clone vierge, sans réutiliser le venv, le wheelhouse, les artefacts ROS ou les états du poste initial ; puis préparer l'intégration avec les composants des collègues. Aucun accès aux automates physiques. Aucun commit ni push automatique.
+
+Les vérifications de préparation ci-dessous sont conservées comme historique. L'index vide et l'absence de commit/remote décrivaient uniquement l'examen initial ; la publication initiale est désormais réalisée. Aucun travail de collègue récupéré ou modifié par cette mise à jour.
+
+## Arborescence publiée initialement
 
 ```text
 montrac/
@@ -31,7 +35,7 @@ montrac/
     └── legacy_34_registers/         # spécifications historiques conservées
 ```
 
-La liste exhaustive des fichiers candidats est [PUBLICATION_FILES.txt](PUBLICATION_FILES.txt). Elle ne constitue pas un index Git. Tous les modules, tests, ressources ament, `package.xml`, CMakeLists, setup.py/setup.cfg, YAML et launch nécessaires sont présents. Les futurs packages ne sont pas créés ; leur rôle est décrit dans [TEAM_INTEGRATION](TEAM_INTEGRATION.md).
+La liste des 79 fichiers sélectionnés pour la publication initiale est [PUBLICATION_FILES.txt](PUBLICATION_FILES.txt). Elle ne constitue pas un index Git. Tous les modules, tests, ressources ament, `package.xml`, CMakeLists, setup.py/setup.cfg, YAML et launch nécessaires sont présents. Les futurs packages ne sont pas créés ; leur rôle est décrit dans [TEAM_INTEGRATION](TEAM_INTEGRATION.md).
 
 ## Exclusions et préservation
 
@@ -49,9 +53,11 @@ Aucun fichier supprimé. L'archive `preservation/direct_transition/before.tar.gz
 
 Les noms de marqueurs choisis librement ne peuvent pas tous être reconnus par une extension : conserver impérativement les états dans `.runtime/`, comme les commandes du README. Ignorer un état n'autorise jamais à l'effacer ou à changer de chemin pour lever une incertitude.
 
-**À valider avant publication** : propriété et diffusion des sources, analyses et documents dérivés ; licence commune et auteurs (les métadonnées des deux packages portent encore `TODO: License declaration`). Aucune licence n'a été inventée. L'exclusion des PDF ne vaut pas autorisation de publier leurs analyses. L'absence de secret détecté par une recherche ciblée ne garantit pas l'absence de toute information confidentielle ; relire le contenu indexé avant publication.
+**Points documentaires à valider avec l’équipe** : propriété et diffusion des sources, analyses et documents dérivés ; licence commune et auteurs (les métadonnées des deux packages portent encore `TODO: License declaration`). Aucune licence n'a été inventée. L'exclusion des PDF ne vaut pas autorisation de publier leurs analyses. L'absence de secret détecté par une recherche ciblée ne garantit pas l'absence de toute information confidentielle ; relire le contenu indexé avant publication.
 
-## Vérifications réellement effectuées par l'agent
+## Historique des vérifications de préparation effectuées par l’agent
+
+Les refus de socket ci-dessous sont des résultats antérieurs du sandbox ; la validation TCP/DDS directe a depuis réussi sous Ubuntu. La validation depuis clone vierge reste à effectuer.
 
 - Compilation `bash scripts/build_ros.sh` : **deux packages réussis, 2,54 s**.
 - Direct sans sockets + non-régression unitaire : **131 réussites, 1,63 s** (56 directs, 48 Python historiques, 27 ROS historiques).
@@ -65,7 +71,7 @@ Les noms de marqueurs choisis librement ne peuvent pas tous être reconnus par u
 
 **Installation neuve testée partiellement** : copie des seuls fichiers candidats vers `.runtime/repository_preparation/clone`, création d'un nouveau `.venv` via `/usr/bin/python3`, sans ancien venv ni wheelhouse. Le bootstrap atteint pip puis échoue : `Could not fetch URL`, `NewConnectionError`, puis `No matching distribution found for pymodbus==3.16.2`. L'échec d'accès à l'index ne prouve pas l'absence publique de cette version. Aucun recours au wheelhouse pour masquer le blocage, aucune installation système ni modification du venv initial. Le test ne valide donc pas encore l'installation complète depuis un clone.
 
-**Résultats fournis depuis Ubuntu** : aucun nouveau résultat utilisateur dans cette préparation. Installation complète et cinq cas réseau directs restent **à valider** sur Ubuntu disposant des prérequis et d'un accès à l'index pip.
+**Résultat fourni depuis Ubuntu, reçu après la préparation** : **63 passed in 13.31s** avec `bash scripts/validate_direct.sh`, TCP/DDS inclus. Seule la validation complète depuis un clone vierge reste à réaliser avant l’intégration avec les collègues.
 
 ## Portabilité et installation depuis un clone
 
@@ -92,28 +98,14 @@ Fichiers existants modifiés : `.gitignore`, `requirements.txt`, `README.md`, `s
 
 **Confirmé localement** : aucun registre d'équipement codé en dur dans `direct_config.py`, `direct_bridge.py`, `direct_node.py`, `direct_server.py` ou le launch direct. Les constantes d'inventaire sont des noms d'équipements ; FC03/FC16 et bornes de protocole ne sont pas des adresses d'équipement. Le module historique `montrac_modbus/register_map.py` conserve volontairement ses offsets fixes de l'ancienne architecture suspendue ; il n'est pas utilisé par la passerelle directe.
 
-**Dernier résultat agent : 133 tests sans sockets réussis en 2,42 s** (58 directs, 48 Python historiques, 27 ROS historiques) ; 63 cas directs collectés. Les deux nouveaux tests sans sockets vérifient deux cartes YAML différentes sur les 14 services/26 capteurs, la connexion par instance et la sélection du namespace par launch. La suite directe compte désormais **58 cas unitaires et cinq cas réseau**, soit **63 cas**. L'essai TCP supplémentaire utilise le vrai PyModbus et un YAML déplaçant tous les registres de 2000, un décalage PDU de 7 et Unit ID 8 ; exécuté ici, il échoue au bind local avant tout échange. Aucun succès TCP/DDS revendiqué. Les chemins YAML et les commandes pour deux instances sont dans [TEAM_INTEGRATION](TEAM_INTEGRATION.md).
+**Dernier résultat agent : 133 tests sans sockets réussis en 2,42 s** (58 directs, 48 Python historiques, 27 ROS historiques) ; 63 cas directs collectés. Les deux nouveaux tests sans sockets vérifient deux cartes YAML différentes sur les 14 services/26 capteurs, la connexion par instance et la sélection du namespace par launch. La suite directe compte désormais **58 cas unitaires et cinq cas réseau**, soit **63 cas**. L'essai TCP supplémentaire utilise le vrai PyModbus et un YAML déplaçant tous les registres de 2000, un décalage PDU de 7 et Unit ID 8 ; lors de sa tentative dans le sandbox, il avait échoué au bind local avant tout échange. Il fait désormais partie de la suite complète réussie depuis Ubuntu. Les chemins YAML et les commandes pour deux instances sont dans [TEAM_INTEGRATION](TEAM_INTEGRATION.md).
 
 **Limites** : `host` reste exclusivement 127.0.0.1 et le profil matériel interdit. Le namespace YAML est appliqué par `direct.launch.py` ; avec l'exécutable seul, il faut passer le namespace ROS. Les réglages sont indépendants au démarrage, sans reconfiguration dynamique. Le chemin durable d'incertitude est un argument launch distinct du YAML.
 
 Seuls des tests et documents sélectionnés existants sont complétés dans cette dernière revue ; aucun fichier ajouté au manifeste de **79 fichiers**, aucun code de fonctionnement du driver modifié. Les résultats antérieurs ci-dessus restent datés de la première préparation.
 
-## Commandes Git à exécuter ultérieurement par l'utilisateur
+## Publication initiale réalisée ; aucune commande de premier push à rejouer
 
-**Proposition** : créer dans l'organisation un dépôt vide, sans README/licence/.gitignore générés par GitHub ; établir les droits de diffusion et la licence avec l'équipe avant publication. Si le dépôt distant contient déjà des contributions, ne pas appliquer cette procédure de premier push et ne jamais forcer : récupérer et intégrer ce travail dans une démarche convenue.
+**Déclaré par l'utilisateur** : commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés et push réussi sur `main`. Les anciennes instructions de création du dépôt et de premier push sont remplacées par cet enregistrement : ne pas recréer le remote ou le commit initial.
 
-Depuis la racine actuelle, lorsque la revue est terminée :
-
-```bash
-# Indexer uniquement les fichiers du manifeste relu (Git ne fait aucun commit ici).
-git add --pathspec-from-file=docs/PUBLICATION_FILES.txt
-git diff --cached --check
-git diff --cached --stat
-git diff --cached
-# Après revue effective du contenu indexé et accord sur les droits :
-git commit -m "Préparer le dépôt commun Montrac et la passerelle directe locale"
-git remote add origin https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac.git
-git push -u origin main
-```
-
-Ne pas utiliser `git add -f`, ne pas pousser les fichiers exclus et ne pas forcer le push. Le remote doit être adapté si un collègue l'a configuré entre-temps. L'authentification GitHub se fait avec les outils du poste, jamais par un token inscrit dans une URL ou un fichier du dépôt. **Ces commandes ne sont pas exécutées par l'agent.**
+**Suite autorisée** : validation depuis clone vierge selon le [plan de validation](VALIDATION_PLAN.md), puis intégration avec les composants des collègues. Cette mise à jour reste locale et non commitée ; aucun commit ni push automatique. Ne pas forcer de push et préserver les contributions des collègues. Aucun accès aux automates physiques.

@@ -1,3 +1,23 @@
+# État courant — validation Ubuntu réussie et dépôt publié (8 décembre 2026)
+
+**Résultat fourni par l'utilisateur depuis Ubuntu** : `bash scripts/validate_direct.sh` → **63 passed in 13.31s**. La suite directe complète est réussie : 58 tests sans sockets et cinq essais réels PyModbus/TCP, dont l'intégration ROS/DDS et la cartographie déplacée par YAML. Ce résultat valide les scénarios locaux fictifs de cette suite, sans validation matérielle.
+
+**Publication déclarée par l'utilisateur** : premier commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés ; push réussi sur `main` dans [le dépôt commun Montrac](https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac). **Confirmé localement** : le commit, son message et les 79 fichiers suivis correspondent. Le push et le résultat Ubuntu sont enregistrés tels que fournis ; aucune vérification distante ni relance des tests par l'agent lors de cette mise à jour.
+
+**Prochaine étape** : valider installation, compilation et les 63 tests depuis un clone vierge, sans réutiliser le venv, le wheelhouse, les artefacts ROS ou les états du poste initial ; puis préparer l'intégration avec les composants des collègues. Aucun accès aux automates physiques. Aucun commit ni push automatique.
+
+**Travaux de cette mise à jour** : README, présent état, plan de validation et rapports d'implémentation/publication actualisés. Aucune modification du code fonctionnel, des tests, configurations, scripts ou interfaces. Les échecs de socket antérieurs décrivent seulement les limites des essais de l'agent ; ils ne constituent plus un blocage de la validation directe, réalisée avec succès depuis Ubuntu.
+
+**Confirmé localement — contrôle documentaire** : cinq documents seulement modifiés ; code, tests, scripts et YAML inchangés. `git diff --check`, liens locaux et blocs Markdown vérifiés ; 79 fichiers suivis, aucune modification indexée et HEAD toujours 50ab91c. Aucune relance des tests nécessaire pour cette mise à jour documentaire.
+
+**À valider** : reproductibilité depuis clone vierge, puis contrats et procédures d'intégration avec les collègues. L'ancienne architecture action/34 mots/SQLite reste suspendue. La réussite fictive ne valide aucune adresse, câblage, séquence Ladder ou condition de sécurité physique ; le profil matériel reste interdit. La licence collective et les droits des documents dérivés ne sont pas établis par le résultat de tests ni par le push.
+
+## Historique conservé — états antérieurs remplacés par l'état courant ci-dessus
+
+Les mentions de validation en attente, d'index vide, d'absence de commit/push ou de blocage sandbox ci-dessous sont des constats historiques à leur étape respective. Elles ne décrivent pas l'état courant et leurs anciennes suites autorisées ne sont plus la prochaine étape.
+
+---
+
 # Dernière vérification avant publication — 8 décembre 2026
 
 **Déclaré par l'utilisateur** : vérifier l'externalisation des registres, tester un YAML fictif différent, préciser deux configurations indépendantes et les commandes Git ; aucun commit/push.

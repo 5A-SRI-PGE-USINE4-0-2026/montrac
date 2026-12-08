@@ -2,7 +2,17 @@
 
 **Périmètre autorisé** : faux PLC complet sur 127.0.0.1, aucun matériel ni réseau industriel. Le [plan précédent](legacy_34_registers/VALIDATION_PLAN.md) reste historique ; ses résultats ne valident pas la voie directe. La stabilisation de l'ancien protocole est suspendue.
 
-## Résultats acquis par l'agent dans le sandbox
+## Validation courante depuis Ubuntu
+
+**Résultat fourni par l'utilisateur depuis Ubuntu** : `bash scripts/validate_direct.sh` → **63 passed in 13.31s**. La suite directe complète est réussie : 58 tests sans sockets et cinq essais réels PyModbus/TCP, dont l'intégration ROS/DDS et la cartographie déplacée par YAML. Ce résultat valide les scénarios locaux fictifs de cette suite, sans validation matérielle.
+
+**Publication déclarée par l'utilisateur** : premier commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés ; push réussi sur `main` dans [le dépôt commun Montrac](https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac). **Confirmé localement** : le commit, son message et les 79 fichiers suivis correspondent. Le push et le résultat Ubuntu sont enregistrés tels que fournis ; aucune vérification distante ni relance des tests par l'agent lors de cette mise à jour.
+
+**Prochaine étape** : valider installation, compilation et les 63 tests depuis un clone vierge, sans réutiliser le venv, le wheelhouse, les artefacts ROS ou les états du poste initial ; puis préparer l'intégration avec les composants des collègues. Aucun accès aux automates physiques. Aucun commit ni push automatique.
+
+## Historique des vérifications de l’agent dans le sandbox
+
+Ces essais antérieurs restent consignés pour leur provenance ; la validation directe complète est désormais réussie depuis Ubuntu comme indiqué ci-dessus.
 
 | Vérification | Résultat et portée |
 |---|---|
@@ -12,13 +22,29 @@
 | Non-régression Python accessible | 48 cas : protocol/model/journal/deadlines |
 | Non-régression ROS accessible | 27 cas : test_unit.py historique, sans DDS |
 | Premier essai TCP direct | ÉCHEC au démarrage : bind 127.0.0.1:0 refusé dans le sandbox ; aucune validation TCP, aucun skip |
-| Nouvelle suite complète | 63 cas collectés (58 unitaires et cinq réseau) ; réseau Ubuntu en attente |
+| Nouvelle suite complète | 63 cas (58 unitaires et cinq réseau), tous réussis depuis Ubuntu selon le résultat utilisateur |
 
 Les cas sans réseau couvrent le YAML et le profil matériel interdit, l'inventaire exact des 14 services/26 publishers et les callbacks réelles avec doublures ROS, noms relatifs, huit directions d'aiguillage, vingt valeurs de stops, polarités inversées, décalage %MW/PDU, contiguïté des lectures, adresses null, erreurs Modbus et lectures tronquées, valeurs inattendues, incohérence droite/gauche, péremption (y compris cycle multibloc lent), refus de concurrence, verrou interprocessus, marqueur d'incertitude et persistance après redémarrage, reconnexion en lecture sans rejeu et retries=0. Le modèle fictif est testé avec transition (0,0) puis cible ; cela ne valide aucune mécanique réelle.
 
-**Dernière vérification YAML** : deux profils fictifs indépendants relus depuis le disque, toutes les adresses déplacées, blocs espacés, polarités inversées, décalage PDU 7 ; contrôle des 28 commandes et 26 lectures logiques par profil avec doublures unitaires. Ports, Unit IDs, timeouts, namespaces et chemins d'incertitude distincts vérifiés. Substitutions launch vérifiées sans DDS. Essai réel `yaml-remapped` exécuté mais bloqué au bind 127.0.0.1:0 (un échec, quatre désélectionnés), aucun succès TCP annoncé.
+**Dernière vérification YAML** : deux profils fictifs indépendants relus depuis le disque, toutes les adresses déplacées, blocs espacés, polarités inversées, décalage PDU 7 ; contrôle des 28 commandes et 26 lectures logiques par profil avec doublures unitaires. Ports, Unit IDs, timeouts, namespaces et chemins d'incertitude distincts vérifiés. Substitutions launch vérifiées sans DDS. L’essai réel `yaml-remapped` avait échoué au bind 127.0.0.1:0 dans le sandbox (un échec, quatre désélectionnés) ; il est désormais inclus dans les 63 tests réussis depuis Ubuntu.
 
-## Commandes exactes Ubuntu
+## Prochaine validation : clone vierge
+
+Sur Ubuntu 24.04 / ROS 2 Jazzy avec les prérequis apt du [README](../README.md), dans un nouvel emplacement sans copie d'artefacts locaux :
+
+```bash
+git clone https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac.git
+cd montrac
+git rev-parse HEAD
+bash scripts/bootstrap_clone.sh
+bash scripts/build_ros.sh
+source scripts/ros_env.sh
+bash scripts/validate_direct.sh
+```
+
+**À valider** : création du venv et téléchargement depuis l'index pip sans wheelhouse initial, compilation des deux packages, puis succès des 63 tests sans skip. Consigner la révision effectivement testée, les commandes, les résultats et les éventuelles limites. Aucun résultat de clone vierge n'est encore fourni. Ensuite, préparer l'intégration avec les composants des collègues suivant [TEAM_INTEGRATION](TEAM_INTEGRATION.md), en conservant les interfaces communes et l'isolation locale. Aucun accès matériel autorisé.
+
+## Commandes de répétition sous Ubuntu
 
 Depuis la racine, sans serveur manuel requis :
 
@@ -43,7 +69,7 @@ Critères des cinq essais réseau :
 4. Perte du serveur : plus aucune donnée publiable, aucune commande de repli ; retour de la liaison sans écriture.
 5. Vrai graphe DDS dans namespace unique : 14 types SetBool et 26 Bool exacts, publication des 26 topics, appels vrais ROS des 14 services dans les deux sens, injection de capteur observée, puis silence métier et diagnostic indisponible après coupure TCP. Nettoyage borné des threads, worker, executor, nœuds, contexte et serveur.
 
-Demonstrateur manuel complet : [README](../README.md), commandes conformes au PDF p.2–4. En cas d'échec, conserver le traceback et le marqueur d'incertitude ; aucun renvoi automatique de requête. Ne pas annoncer une validation TCP/DDS avant retour Ubuntu réussi.
+Demonstrateur manuel complet : [README](../README.md), commandes conformes au PDF p.2–4. En cas d'échec, conserver le traceback et le marqueur d'incertitude ; aucun renvoi automatique de requête. Le retour Ubuntu réussi est enregistré ci-dessus ; il ne valide pas les automates physiques.
 
 Non-régression historique accessible sans réseau :
 

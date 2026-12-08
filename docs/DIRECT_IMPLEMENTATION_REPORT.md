@@ -1,5 +1,15 @@
 # Compte rendu — passerelle directe (8 décembre 2026)
 
+## État courant : validation et publication
+
+**Résultat fourni par l'utilisateur depuis Ubuntu** : `bash scripts/validate_direct.sh` → **63 passed in 13.31s**. La suite directe complète est réussie : 58 tests sans sockets et cinq essais réels PyModbus/TCP, dont l'intégration ROS/DDS et la cartographie déplacée par YAML. Ce résultat valide les scénarios locaux fictifs de cette suite, sans validation matérielle.
+
+**Publication déclarée par l'utilisateur** : premier commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés ; push réussi sur `main` dans [le dépôt commun Montrac](https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac). **Confirmé localement** : le commit, son message et les 79 fichiers suivis correspondent. Le push et le résultat Ubuntu sont enregistrés tels que fournis ; aucune vérification distante ni relance des tests par l'agent lors de cette mise à jour.
+
+**Prochaine étape** : valider installation, compilation et les 63 tests depuis un clone vierge, sans réutiliser le venv, le wheelhouse, les artefacts ROS ou les états du poste initial ; puis préparer l'intégration avec les composants des collègues. Aucun accès aux automates physiques. Aucun commit ni push automatique.
+
+Les sections d’implémentation et de conservation ci-dessous décrivent la phase initiale ; les résultats actuels sont ceux de la présente section.
+
 ## Différences et composants conservés
 
 | Version précédente, suspendue | Voie directe implémentée |
@@ -35,24 +45,24 @@ Conservation vérifiable avant intervention : 60 fichiers dans `preservation/dir
 
 `success=true` atteste uniquement la réponse Modbus. Pas d'acceptation métier ni de réalisation physique affirmée. Accès sérialisés ; concurrence refusée ; retries=0 ; marqueur créé et synchronisé avant écriture, conservé sur résultat incertain et bloquant également au redémarrage. Reconnexion par lecture uniquement ; aucune commande de repli ni reset automatique. Les lectures contiguës sont regroupées ; aucun accès aux adresses null. Pas de Bool inventé sur erreur, donnée périmée ou paire incohérente. `connection_state` JSON standard complète les 26 topics sans les changer ; le consommateur doit vérifier disponibilité par topic et fraîcheur du diagnostic.
 
-## Résultats et suite
+## Historique des résultats initiaux et commandes de répétition
 
-**Exécuté par l'agent** :
+**Exécuté par l’agent lors de l’implémentation initiale** :
 
 - `bash scripts/build_ros.sh` : deux packages compilés, dernier passage **2,52 s**.
 - Nouvelle suite sans sockets : **56 cas réussis**. Non-régression sans réseau : **48 Python + 27 ROS réussis**. Passage combiné : **131 passed in 1.68s**, rapport `.runtime/direct_validation/unit.xml`.
 - Compileall des nouveaux modules/tests et bash -n du script réussis ; archive et originaux vérifiés.
 - Essai TCP réel `test_tcp_all_commands_sensors` : **échec au bind 127.0.0.1:0**, restriction sandbox. Aucun skip ni faux transport utilisé pour cet essai. Les trois autres essais réseau n'ont pas été exécutés dans le sandbox ; DDS n'y est pas revendiqué valide.
 
-**Résultats fournis par l'utilisateur depuis Ubuntu** : aucun pour cette nouvelle voie. Les anciens résultats du protocole à 34 mots restent historiques et ne la valident pas.
+**Résultat courant fourni par l’utilisateur depuis Ubuntu** : `bash scripts/validate_direct.sh` → **63 passed in 13.31s**, dont les cinq essais réseau réels. Les anciens résultats du protocole à 34 mots restent distincts et ne sont pas utilisés pour valider la voie directe.
 
-**À exécuter depuis Ubuntu** :
+**Commandes de répétition, notamment depuis le prochain clone vierge** :
 
 ```bash
 bash scripts/build_ros.sh
 bash scripts/validate_direct.sh
 ```
 
-Cette suite comprend 60 cas (56 unitaires et quatre essais réels TCP/DDS). Les essais vérifient notamment l'unique requête FC16 reçue via trace PDU en cas de réponse perdue, avant/après reconnexion et redémarrage, ainsi que l'absence de publications métier après coupure. Procédure manuelle complète à trois terminaux : [README](../README.md), du lancement du PLC aux appels A1 droite/gauche et ST1 passage/arrêt, puis injection JSON et observation ROS. Isolation par ressources temporaires, port éphémère et namespace UUID pour les tests ; protections DDS locales conservées.
+La suite courante comprend 63 cas (58 unitaires et cinq essais réels TCP/DDS), après les ajouts de vérification YAML documentés dans le [rapport de publication](REPOSITORY_PUBLICATION.md). Les essais vérifient notamment l'unique requête FC16 reçue via trace PDU en cas de réponse perdue, avant/après reconnexion et redémarrage, ainsi que l'absence de publications métier après coupure. Procédure manuelle complète à trois terminaux : [README](../README.md), du lancement du PLC aux appels A1 droite/gauche et ST1 passage/arrêt, puis injection JSON et observation ROS. Isolation par ressources temporaires, port éphémère et namespace UUID pour les tests ; protections DDS locales conservées.
 
-**À obtenir auprès des collègues / automaticien** : adresses CP/CPI/DiD/DiG, %MW/PDU, polarités, déclenchement et reset, cohérence FC16 au cycle Ladder, interverrouillages, arbitrage et repli physique, capture CP à 10 Hz, accord sur fraîcheur et non-rejeu orchestrateur. Le contrat liste les ambiguïtés PS1 et le renvoi de valeur par défaut du PDF. Aucun accès physique, aucune simulation Ali modifiée, aucun orchestrateur, commit ou push.
+**À obtenir auprès des collègues / automaticien** : adresses CP/CPI/DiD/DiG, %MW/PDU, polarités, déclenchement et reset, cohérence FC16 au cycle Ladder, interverrouillages, arbitrage et repli physique, capture CP à 10 Hz, accord sur fraîcheur et non-rejeu orchestrateur. Le contrat liste les ambiguïtés PS1 et le renvoi de valeur par défaut du PDF. Aucun accès physique, aucune simulation Ali modifiée, aucun orchestrateur implémenté. Le commit et le push initiaux réalisés par l’utilisateur sont enregistrés en tête de ce rapport ; cette mise à jour documentaire n’en effectue aucun nouveau.

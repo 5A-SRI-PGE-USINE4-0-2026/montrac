@@ -1,10 +1,10 @@
 # Montrac — PGE Industrie 4.0, UPSSITECH
 
-Dépôt commun prévu pour l'équipe : `5A-SRI-PGE-USINE4-0-2026/montrac`.
+Dépôt commun de l’équipe : [5A-SRI-PGE-USINE4-0-2026/montrac](https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac).
 
 **Déclaré par l'utilisateur** : deux circuits Montrac, chacun piloté par un Schneider M340. Le dépôt accueillera le driver, le programme automate, l'orchestrateur, Gazebo et les configurations communes.
 
-**Confirmé localement au 8 décembre 2026** : passerelle directe implémentée, quatre aiguillages et dix stops (`std_srvs/srv/SetBool`), 26 topics capteurs (`std_msgs/msg/Bool`). Compilation et tests sans sockets réussis ; validation TCP/DDS directe sur Ubuntu encore à obtenir. Client et faux serveur acceptent seulement `127.0.0.1`, avec ports non privilégiés. Le profil matériel est interdit à l'exécution.
+**Confirmé localement au 8 décembre 2026** : passerelle directe implémentée, quatre aiguillages et dix stops (`std_srvs/srv/SetBool`), 26 topics capteurs (`std_msgs/msg/Bool`). Compilation vérifiée localement ; validation complète de la passerelle directe, TCP/DDS inclus, réussie depuis Ubuntu selon le résultat fourni par l’utilisateur : **63 passed in 13.31s** (`bash scripts/validate_direct.sh`). Client et faux serveur acceptent seulement `127.0.0.1`, avec ports non privilégiés. Le profil matériel est interdit à l'exécution.
 
 ## Architecture et composants
 
@@ -57,6 +57,12 @@ Pour le poste existant déjà équipé, `bash scripts/prepare_ros.sh` réutilise
 
 ## Tests et état de validation
 
+**Résultat fourni par l'utilisateur depuis Ubuntu** : `bash scripts/validate_direct.sh` → **63 passed in 13.31s**. La suite directe complète est réussie : 58 tests sans sockets et cinq essais réels PyModbus/TCP, dont l'intégration ROS/DDS et la cartographie déplacée par YAML. Ce résultat valide les scénarios locaux fictifs de cette suite, sans validation matérielle.
+
+**Publication déclarée par l'utilisateur** : premier commit `50ab91c`, message `Initial Montrac ROS 2 and Modbus integration`, 79 fichiers versionnés ; push réussi sur `main` dans [le dépôt commun Montrac](https://github.com/5A-SRI-PGE-USINE4-0-2026/montrac). **Confirmé localement** : le commit, son message et les 79 fichiers suivis correspondent. Le push et le résultat Ubuntu sont enregistrés tels que fournis ; aucune vérification distante ni relance des tests par l'agent lors de cette mise à jour.
+
+**Prochaine étape** : valider installation, compilation et les 63 tests depuis un clone vierge, sans réutiliser le venv, le wheelhouse, les artefacts ROS ou les états du poste initial ; puis préparer l'intégration avec les composants des collègues. Aucun accès aux automates physiques. Aucun commit ni push automatique.
+
 ```bash
 source scripts/ros_env.sh
 python -m pytest -q direct_tests/test_direct_unit.py
@@ -73,7 +79,7 @@ Les [interfaces ROS 2](docs/ROS2_INTERFACES.md) recensent exactement **14 servic
 
 Pour ajouter un composant, suivre [TEAM_INTEGRATION](docs/TEAM_INTEGRATION.md). Les packages orchestrateur, simulation et bringup sont proposés, absents et non implémentés. Employer des namespaces et configurations distincts par circuit. Le dossier [plc](plc/README.md) explique les livrables attendus du responsable automate.
 
-**À valider avant publication** : droits des auteurs sur les sources et analyses, choix de licence (métadonnées actuelles TODO), diffusion des documents dérivés. Aucun droit sur les documents tiers n'est supposé. Les secrets, adresses de production et configurations locales ne doivent pas entrer dans Git. Voir le [plan de publication et les commandes Git](docs/REPOSITORY_PUBLICATION.md) ; aucun commit/push n'a été exécuté.
+**Points documentaires à valider avec l’équipe** : droits des auteurs sur les sources et analyses, choix de licence (métadonnées actuelles TODO), diffusion des documents dérivés. Aucun droit sur les documents tiers n'est supposé. Les secrets, adresses de production et configurations locales ne doivent pas entrer dans Git. La publication initiale est enregistrée dans le [rapport du dépôt commun](docs/REPOSITORY_PUBLICATION.md). Cette mise à jour documentaire ne réalise aucun nouveau commit ou push.
 
 ## Démonstrateur manuel — trois terminaux Ubuntu
 
