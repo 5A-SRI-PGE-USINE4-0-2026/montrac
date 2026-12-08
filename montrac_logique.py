@@ -505,3 +505,35 @@ class SupervisionMontrac:
                     for k, v in self.navettes.items()
                 },
             }
+    def appeler_navette(self, cible: str, nav_id: Optional[str] = None) -> Tuple[bool, str, str]:
+        """
+        Appelle une navette vers le troncon 'cible'.
+        Si nav_id est None ou vide, selectionne automatiquement la navette la plus proche.
+        Retourne (succes, nav_id_choisie, message).
+        """
+        if cible not in TRONCONS:
+            return False, "", f"Troncon cible inconnu : {cible}"
+
+        with self._lock:
+            if self.mode_test_aig:
+                self.mode_test_aig = False
+
+            if not self.navettes:
+                return False, "", "Aucune navette detectee sur le circuit"
+
+            # Selection explicite ou automatique (plus court chemin)
+            if nav_id and nav_id.strip():
+                if nav_id not in self.navettes:
+                    return False, nav_id, f"{nav_id} introuvable"
+                nav_choisie = self.navettes[nav_id]
+            else:
+                # Priorite aux navettes libres (sans cible), sinon la plus proche
+                candidates = [n for n in self.navettes.values() if n.cible is None] or list(self.navettes.values())
+                nav_choisie = min(
+                    candidates,
+                    key=lambda n: len(trouver_chemin_plus_court(n.troncon, cible))
+                )
+
+            nav_choisie.cible = cible
+            nav_choisie.en_attente_livraison = (nav_choisie.troncon == cible)
+            return True, nav_choisie.nav_id, f"Appel {nav_choisie.nav_id} -> {cible} lance"
