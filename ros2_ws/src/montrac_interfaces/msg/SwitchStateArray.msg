@@ -1,2 +1,0 @@
-montrac_interfaces/StateHeader state
-montrac_interfaces/SwitchState[] switches
