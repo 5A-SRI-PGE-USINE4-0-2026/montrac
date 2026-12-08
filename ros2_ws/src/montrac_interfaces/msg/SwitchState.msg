@@ -1,0 +1,10 @@
+uint8 UNKNOWN=0
+uint8 LEFT=1
+uint8 RIGHT=2
+uint8 MOVING=3
+uint8 CONTRADICTORY=4
+uint8 UNAVAILABLE=5
+uint16 switch_id
+uint8 position
+uint8 quality
+bool lock_confirmed
