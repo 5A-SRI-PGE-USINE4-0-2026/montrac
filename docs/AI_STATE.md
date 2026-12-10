@@ -1,3 +1,55 @@
+# État courant — validation automatisée finale Ubuntu réussie (10 décembre 2026)
+
+**Déclaré par l'utilisateur — Ubuntu, branche `feature/integration-ihm`, avant les corrections d'affichage du 10 décembre** : deux packages compilés en **2,53 s** ; `scripts/validate_ihm.sh` : **123 passed in 19.73s** ; historiques : **75 passed in 0.67s**, soit **198 tests réussis, dont les sept scénarios réseau**. Démonstration graphique réussie : faux automate, passerelle, IHM et diagnostics ; A1 droite/gauche, ST1 et PI1 manuels ; PS1 → NAV_1, destination T3_P3, orientation A1 et passage ST1 ; injections PS2/CPI1 → arrivée détectée et demande PI1. Coupure : observations indisponibles et pilotage désactivé ; reconnexion : observations seules, sans réactivation automatique. Ces injections fictives ne valident aucun déplacement physique de navette.
+
+**Déclaré par l'utilisateur — validation finale sous Ubuntu du 10 décembre 2026, après les quatre corrections d'affichage** : compilation des deux packages ROS 2 en **2,43 secondes** ; `scripts/validate_ihm.sh` : **127 passed in 19.99s** ; tests historiques : **75 passed in 0.67s** ; total **202 tests réussis, dont les sept scénarios réseau**. `git diff --check` : aucune erreur. Suppression de `AGENTS.md` confirmée par l'utilisateur. Ces résultats sont fournis depuis Ubuntu ; l'agent n'a pas relancé les tests lors de cette mise à jour documentaire.
+
+**Confirmé localement — après correction** : **195 passed in 2.95s**, sans sockets (58 directs + 62 intégration/adaptateur + 75 historiques). Quatre cas de non-régression ajoutés, dont le rendu Tk exercé avec doubles de widgets sans fenêtre. Aucun résultat TCP/DDS ni démonstration graphique post-correction exécuté par l'agent. Le total **202** (127 intégrés/directs + 75 historiques) est désormais acquis sous Ubuntu selon le résultat utilisateur ci-dessus.
+
+**À valider** : contrôle visuel des quatre affichages corrigés ; aucun résultat utilisateur fourni pour ces nouveaux contrôles visuels. Contrats, Ladder, mécanique et sécurité physique restent à valider séparément ; profil matériel toujours interdit. Aucun commit/push/merge automatique.
+
+**Travaux confirmés localement** : quatre défauts d'affichage corrigés dans ihm_montrac.py et montrac_logique.py ; aucune modification d'interface ROS, de graphe, de consignes métier ou des protections de commande. Analyse et non-régression détaillées dans IHM_INTEGRATION_REPORT. Suppression de AGENTS.md explicitement demandée ; original de session copié dans /tmp et original historique conservé dans l'archive directe. Vérificateur de conservation adapté uniquement à cette suppression autorisée.
+
+**Suite autorisée** : préparation de publication et commandes manuelles de validation/commit. Pas de commit, push, merge, réseau industriel ou matériel. La validation automatisée Ubuntu après correction est acquise selon le dernier résultat utilisateur ; les nouveaux contrôles visuels restent en attente.
+
+---
+
+## État précédent conservé — 9 décembre 2026
+
+# État courant — intégration IHM finalisée, validation Ubuntu à effectuer (9 décembre 2026)
+
+**Confirmé localement** : branche feature/integration-ihm, HEAD 0f81f86 inchangés. Sources préexistantes du collègue examinées ; neuf originaux (trois Python et six Unity) copiés avant adaptation dans preservation/ihm_integration/originals.tar.gz + sha256.json. Unity Pro examiné sans exécution, inchangé ; reset Ladder et association matérielle PI/%MW non démontrés par les archives binaires.
+
+**Travaux** : adaptateur automate_ros2.py (rclpy exclusivement), cache sous verrou de 26 capteurs + 14 consignes relues, namespace, fraîcheur/diagnostic et timeouts ; marqueur durable avant soumission ROS, sans levée tardive. IHM et supervision adaptées au minimum : imports ROS, activation explicite, suspension sur indisponibilité, réponses contrôlées, absence de répétition en transition, arrêt joint et fermeture graphique asynchrone. Graphe, BFS, destinations, suivi et réservation conservés. automate_plc gardé avec constructeur bloqué. Aucun registre d'équipement dans les trois composants du mode intégré.
+
+**Driver/YAML** : quatre services PI provisoires et 14 retours de registre ajoutés génériquement. Total profil courant : **18 services SetBool, 40 topics Bool métier (26 capteurs + 14 consignes relues), un String connection_state**, soit 41 topics applicatifs hors infrastructure ROS. Socle 14/26 conservé ; indexers optionnel pour les anciens profils. Les 16 adresses matérielles de retour complétées d'après le Python du collègue, PI=150–153 ajouté ; carte matérielle toujours provisoire et exécution interdite. Carte fictive CP/CPI/positions conservée distincte. Convention paire FC16 maintenue inchangée, contre write_register(1) d'une direction dans le collègue ; aucun reset Python, reset Ladder à confirmer.
+
+**Vérifications exécutées par l'agent** : compilation de deux packages en 2,72 s ; **191 passed in 3.00s** : 58 tests directs + 58 adaptateur/intégration unitaires + 48 Python historiques + 27 ROS historiques. Aucun code modifié depuis ce passage ; finalisation documentaire et contrôles statiques uniquement, pas de relance inutile. Sept cas réseau restent à valider (cinq directs, deux chaînes adaptateur/supervision). Tentative réelle du premier cas intégré : une erreur au setup, bind 127.0.0.1:0 interdit ; aucune preuve TCP/DDS, aucun skip ni transport substitué.
+
+**Déclaré par l'utilisateur** : branche du collègue origin/montrac_ihm à b896bfa ; 63 tests de la version précédente réussis sous Ubuntu et depuis un clone vierge. Ces résultats ne valident pas les extensions actuelles.
+
+**Documentation** : README, AGENTS, ROS2_INTERFACES, DIRECT_REGISTER_CONTRACT, SOFTWARE_ARCHITECTURE, TEAM_INTEGRATION, VALIDATION_PLAN et présent état synchronisés ; rapport docs/IHM_INTEGRATION_REPORT.md avec analyse des sources, conservation, divergences, dépendances, commandes exactes et scénario IHM. Scripts validate_ihm.sh et verify_ihm_preservation.py ajoutés.
+
+**Hypothèse/proposition** : true/false PI = demande indexage/désactivation fictive ; 3 s d'attente de position ; fraîcheur .5 s ; les consignes relues ST/PI ne sont pas des positions physiques. L'injection manuelle ne simule pas la dynamique d'une navette. Les Bool ne garantissent pas une acquisition atomique ni la capture des impulsions CP.
+
+**À valider / suite réservée à l'utilisateur** : compilation et 198 tests du périmètre (123 directs/intégration + 75 historiques accessibles) sous Ubuntu, puis démonstration manuelle Tk en quatre terminaux selon le rapport. Revue collective des services PI, topics de consigne, cartographie, polarités, %MW/PDU, fronts/niveaux/reset Ladder, fraîcheur, reprise et règles métier. Aucun matériel, Gazebo, autre projet, dépendance, merge, commit ou push. Ne jamais effacer/déplacer un marqueur pour débloquer ; le pilotage ne reprend pas sur reconnexion seule. L'agent s'arrête après le compte rendu et les commandes Ubuntu, conformément à la dernière instruction utilisateur.
+
+**Contrôle final de conservation et de cohérence** : neuf originaux archivés vérifiés, six Unity identiques ; archive directe historique de 60 fichiers vérifiée. Correspondance de toutes les tables de la cartographie matérielle provisoire avec l'AST du Python original vérifiée sans import/exécution historique. Inventaires YAML/adaptateur concordants (18 services, 26 capteurs + 14 consignes relues). Imports et appels du mode IHM sans Modbus direct ; les nombres du dessin sont des coordonnées et ne sont pas des registres. Adresses de la passerelle issues du YAML ; hôte autorisé uniquement 127.0.0.1, profil matériel rejeté inchangé. Syntaxe Python et Bash, aide CLI IHM, blocs Markdown et liens locaux vérifiés. Collecte seule : 123 cas directs/intégration, aucun test déjà réussi réexécuté. git diff --check réussi ; index vide, branche et HEAD inchangés. Git : 16 fichiers suivis modifiés, 15 fichiers non suivis dont neuf préexistants et six nouveaux. Aucun fichier supprimé ; aucun accès matériel, merge, commit ou push.
+
+---
+
+## Historique de l'analyse initiale et des validations antérieures
+
+# Intégration IHM — analyse initiale (9 décembre 2026)
+
+**Confirmé localement** : branche feature/integration-ihm, HEAD 0f81f86 ; trois Python lus intégralement. Originaux et six fichiers Unity Pro archivés avant modification dans preservation/ihm_integration (SHA-256). PI utilisés par la supervision ; ST/PI relus et utilisés pour limiter les écritures. Répétitions DiD/DiG pendant transition et exceptions silencieuses identifiées. Archives Unity inspectées sans exécution : bases propriétaires et assembleur généré, aucune remise à zéro Ladder prouvée.
+
+**Déclaré par l'utilisateur** : 63 tests précédents réussis depuis Ubuntu, intégration IHM/orchestrateur autorisée via ROS exclusivement. **Décision** : ajouter PI et retours de registre ST/PI, conserver conventions FC16 fictives et protection matérielle. Aucun accès réseau matériel, dépendance, merge, commit ou push.
+
+**À valider** : sémantique matérielle PI, cartographie et reset Ladder. **Suite autorisée** : implémentation et essais accessibles, arrêt avant validation manuelle Ubuntu.
+
+---
+
 # État courant — clone vierge validé, démonstration manuelle à réaliser (8 décembre 2026)
 
 **Validation depuis un clone vierge — résultat fourni par l'utilisateur** : Ubuntu 24.04 / ROS 2 Jazzy, dossier indépendant `~/montrac_validation/montrac`, commit testé **67df08b**.
@@ -188,3 +240,28 @@ Instrumentation prête : test/trace_support.py enregistre requêtes réelles, tr
 **Suite immédiate** : retour Ubuntu demandé par outil asynchrone pour `bash scripts/check_ros_stability.sh 1`, avec résumé et chemin des rapports ; analyser directement les JSON du projet lorsqu'ils existent. Ensuite corrections minimales justifiées par les mesures, relance de chaque scénario problématique et de cinq suites successives, puis des 77 historiques + deux nouveaux. Commandes exactes dans README. Ne pas annoncer la chaîne stabilisée avant ces résultats. Aucun besoin de lancer le serveur manuel pour les tests automatisés.
 
 Dernières vérifications locales après ajout de l'assertion de réconciliation tardive sans écriture : **48 tests Python réussis en 0,19 s**, **27 unitaires ROS réussis en 0,59 s** ; 79 tests Python collectés (77 historiques + deux nouveaux), 39 ROS collectés. py_compile des quatre modules modifiés/créés et bash -n des scripts réussis. Comparaison SHA-256 avec /tmp/montrac_stability_start.json : seul client.py diffère parmi les sources D1 et tests historiques inventoriés. Aucun rapport .runtime/ros_stability encore présent à la dernière inspection ; aucun résultat réseau post-correction à annoncer.
+
+## Reprise autorisée — 10 décembre 2026
+
+**Déclaré par l'utilisateur** : compilation Ubuntu en 2,53 s ; 123 tests intégrés en 19,73 s et 75 historiques en 0,67 s, soit 198 réussites incluant les sept scénarios réseau. Démonstration Tk réussie par injections fictives, avec quatre incohérences d'affichage signalées. Aucune validation de déplacement physique.
+
+**Suite autorisée** : analyse des affichages et de la fraîcheur, corrections minimales et non-régression, documentation et préparation de publication sans commit/push/merge ni matériel. Suppression de AGENTS.md du dépôt demandée explicitement ; ses contraintes de sécurité restent appliquées à cette intervention.
+
+## Contrôle final de cette intervention — 10 décembre 2026
+
+**Confirmé localement** : 195 tests sans sockets réussis en 2,95 s ; 127 cas directs/intégration collectés (dont sept réseau non relancés ici), 75 historiques. Syntaxe des composants Python et du script Bash vérifiée ; git diff --check réussi. Neuf originaux IHM archivés et six Unity identiques ; archive directe de 60 contenus vérifiée, seule suppression autorisée AGENTS.md. Branche feature/integration-ihm et HEAD 0f81f86 inchangés, index vide.
+
+**Publication préparée** : docs/IHM_PUBLICATION_FILES.txt couvre exactement les 32 fichiers ajoutés/modifiés visibles par Git ; suppression AGENTS.md séparée. Aucun chemin ignoré inclus, aucun temporaire ou artefact local sélectionné. Les six Unity dont le .BAK sont les originaux conservés intentionnellement. Commandes de validation finale et de commit manuel dans docs/IHM_INTEGRATION_REPORT.md ; rien indexé, commité ou poussé. Aucun accès matériel ni réseau industriel.
+
+**À valider** : 202 réussites attendues sous Ubuntu après correction et contrôle visuel des quatre affichages. Les 198 réussites et la démonstration par injections fournies par l'utilisateur restent attribuées à la version avant correction. Aucun déplacement physique de navette validé.
+
+
+## Finalisation documentaire après retour Ubuntu — 10 décembre 2026
+
+**Déclaré par l'utilisateur** : validation automatisée finale après correction acquise : compilation 2,43 s, 127 passed in 19.99s, historiques 75 passed in 0.67s, total 202 réussites incluant les sept scénarios réseau ; git diff --check sans erreur ; AGENTS.md supprimé. Ce retour remplace l'attente de relance automatisée mentionnée dans les étapes historiques précédentes.
+
+**À valider** : nouveaux contrôles visuels des quatre corrections, sans résultat utilisateur à ce jour. La démonstration par injections avant correction reste un résultat distinct et ne prouve aucun déplacement physique.
+
+**Travaux de cette mise à jour** : README, plan de validation, rapport IHM et présent état actualisés uniquement. Aucun code fonctionnel modifié, aucun test relancé, aucune recréation de AGENTS.md. Aucun commit/push/merge, aucune indexation ni accès matériel. Vérification du manifeste et commande d'indexation exclusive dans le rapport IHM.
+
+**Confirmé localement — contrôle documentaire final** : manifeste inchangé vérifié : exactement 32 fichiers existants non ignorés, correspondance avec tous les ajouts/modifications prévus ; suppression AGENTS.md séparée, fichier absent. Index vide ; branche feature/integration-ihm, HEAD 0f81f86 inchangés. Seuls les quatre documents annoncés ont changé pendant cette intervention ; git diff --check réussi. Commande d'indexation fournie sans exécution.

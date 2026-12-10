@@ -4,12 +4,12 @@ Dépôt commun de l’équipe : [5A-SRI-PGE-USINE4-0-2026/montrac](https://githu
 
 **Déclaré par l'utilisateur** : deux circuits Montrac, chacun piloté par un Schneider M340. Le dépôt accueillera le driver, le programme automate, l'orchestrateur, Gazebo et les configurations communes.
 
-**Confirmé localement au 8 décembre 2026** : passerelle directe implémentée, quatre aiguillages et dix stops (`std_srvs/srv/SetBool`), 26 topics capteurs (`std_msgs/msg/Bool`). Compilation vérifiée localement ; validation complète de la passerelle directe, TCP/DDS inclus, réussie depuis Ubuntu selon le résultat fourni par l’utilisateur : **63 passed in 13.31s** (`bash scripts/validate_direct.sh`). Client et faux serveur acceptent seulement `127.0.0.1`, avec ports non privilégiés. Le profil matériel est interdit à l'exécution.
+**État antérieur au 8 décembre 2026** : passerelle directe implémentée, quatre aiguillages et dix stops (`std_srvs/srv/SetBool`), 26 topics capteurs (`std_msgs/msg/Bool`). Compilation vérifiée localement ; validation complète de la passerelle directe, TCP/DDS inclus, réussie depuis Ubuntu selon le résultat fourni par l’utilisateur : **63 passed in 13.31s** (`bash scripts/validate_direct.sh`). Client et faux serveur acceptent seulement `127.0.0.1`, avec ports non privilégiés. Le profil matériel est interdit à l'exécution.
 
 ## Architecture et composants
 
 ```text
-Orchestrateur (futur) → services ROS 2 → montrac_driver → Modbus TCP → PLC
+IHM → Orchestrateur → automate_ros2 → services ROS 2 → montrac_driver → Modbus TCP → PLC fictif
                          ↑                  │                      │
                          └─ topics Bool ────┴──── lectures ─────────┘
 Gazebo (futur) : interfaces communes, provenance simulée explicite
@@ -24,11 +24,40 @@ Aujourd'hui, le PLC est exclusivement le serveur fictif PyModbus. ROS transmet d
 | `ros2_ws/src/montrac_interfaces/` | Messages et action historiques, conservés pour l'ancien développement |
 | `montrac_modbus/`, `tests/` | Bibliothèque et tests historiques 34 registres/SQLite |
 | `direct_tests/` | Validation indépendante de la voie directe |
-| `plc/` | Accueil du programme M340, non fourni |
+| `plc/`, `unityPro/` | Documentation PLC et fichiers Unity Pro du collègue, conservés en lecture seule |
+| `automate_ros2.py`, `montrac_logique.py`, `ihm_montrac.py` | Adaptateur ROS, supervision et synoptique intégré |
+| `integration_tests/` | Tests adaptateur et chaîne complète sans interface graphique |
 | `scripts/`, `config/` | Installation, compilation, validation et isolation DDS locale |
 | `docs/` | Contrats et procédures ; organisation future dans [TEAM_INTEGRATION](docs/TEAM_INTEGRATION.md) |
 
 L'ancienne architecture action/34 mots/SQLite est suspendue ; ses sources, tests et contrats sont conservés. Elle n'est pas le protocole de la passerelle directe. Voir le [README historique](docs/legacy_34_registers/README.md).
+
+## Intégration IHM courante — 10 décembre 2026
+
+**Confirmé localement** : IHM → supervision → adaptateur rclpy → passerelle directe → PLC fictif. **18 services SetBool**, **40 topics Bool métier** (26 capteurs d'origine + 10 retours ST + quatre retours PI) et **un topic String connection_state**, soit **41 topics applicatifs**. Les 14 services/26 capteurs d'origine sont conservés. Les topics ROS d'infrastructure ne sont pas inclus dans ce compte.
+
+Les quatre intentions PI et les retours de registre ST/PI sont des extensions **provisoires à valider** ; aucune position mécanique ST/PI n'est déduite. La carte matérielle provisoire est complétée d'après automate_plc.py, sans validation M340. Tous les équipements actifs restent configurés en YAML ; le profil matériel est toujours interdit. Le mode intégré n'importe pas Modbus, et le constructeur de la couche historique est bloqué.
+
+**Déclaré par l'utilisateur — Ubuntu, branche `feature/integration-ihm`, avant les corrections d'affichage du 10 décembre** : deux packages compilés en **2,53 s** ; `scripts/validate_ihm.sh` : **123 passed in 19.73s** ; historiques : **75 passed in 0.67s**, soit **198 tests réussis, dont les sept scénarios réseau**. Démonstration graphique réussie : faux automate, passerelle, IHM et diagnostics ; A1 droite/gauche, ST1 et PI1 manuels ; PS1 → NAV_1, destination T3_P3, orientation A1 et passage ST1 ; injections PS2/CPI1 → arrivée détectée et demande PI1. Coupure : observations indisponibles et pilotage désactivé ; reconnexion : observations seules, sans réactivation automatique. Ces injections fictives ne valident aucun déplacement physique de navette.
+
+**Déclaré par l'utilisateur — validation finale sous Ubuntu du 10 décembre 2026, après les quatre corrections d'affichage** : compilation des deux packages ROS 2 en **2,43 secondes** ; `scripts/validate_ihm.sh` : **127 passed in 19.99s** ; tests historiques : **75 passed in 0.67s** ; total **202 tests réussis, dont les sept scénarios réseau**. `git diff --check` : aucune erreur. Suppression de `AGENTS.md` confirmée par l'utilisateur. Ces résultats sont fournis depuis Ubuntu ; l'agent n'a pas relancé les tests lors de cette mise à jour documentaire.
+
+**Confirmé localement — après correction** : **195 passed in 2.95s**, sans sockets (58 directs + 62 intégration/adaptateur + 75 historiques). Quatre cas de non-régression ajoutés, dont le rendu Tk exercé avec doubles de widgets sans fenêtre. Aucun résultat TCP/DDS ni démonstration graphique post-correction exécuté par l'agent. Le total **202** (127 intégrés/directs + 75 historiques) est désormais acquis sous Ubuntu selon le résultat utilisateur ci-dessus.
+
+**À valider** : contrôle visuel des quatre affichages corrigés ; aucun résultat utilisateur fourni pour ces nouveaux contrôles visuels. Contrats, Ladder, mécanique et sécurité physique restent à valider séparément ; profil matériel toujours interdit. Aucun commit/push/merge automatique.
+
+Depuis Ubuntu, racine du dépôt :
+
+```bash
+bash scripts/build_ros.sh
+bash scripts/validate_ihm.sh
+source scripts/ros_env.sh
+python -m pytest -q tests/test_protocol.py tests/test_model.py tests/test_journal.py tests/test_deadlines.py ros2_ws/src/montrac_driver/test/test_unit.py
+```
+
+La première suite sélectionne désormais 127 cas (120 sans sockets + sept réseau), la seconde 75 historiques sans sockets : **202 cas pour le périmètre intégré et sa non-régression accessible**. Les anciennes suites TCP/action restent suspendues, conservées et distinctes. Aucun serveur manuel n'est requis pour les tests. Les commandes de lancement en quatre terminaux et le scénario IHM figurent dans le [rapport d'intégration IHM](docs/IHM_INTEGRATION_REPORT.md#démonstration-manuelle-sous-ubuntu--à-exécuter-par-lutilisateur). Tkinter/ttk requiert python3-tk sur Ubuntu ; aucune dépendance nouvelle installée par l'agent.
+
+Le pilotage démarre décoché ; après disponibilité fraîche, activation explicite par l'utilisateur. Coupure : observations indisponibles, suspension sans commande de repli ; reconnexion seule n'active pas le pilotage. Tout marqueur d'incertitude est conservé. Ne jamais lancer deux IHM/drivers pour un circuit ni les commandes du démonstrateur ROS seul pendant le pilotage intégré.
 
 ## Installation depuis un nouveau clone
 
@@ -89,15 +118,15 @@ Les suites historiques (`scripts/validate_ros.sh`, `scripts/check_ros_stability.
 
 ## Contrats et contributions
 
-Les [interfaces ROS 2](docs/ROS2_INTERFACES.md) recensent exactement **14 services et 26 topics métier**, plus le diagnostic complémentaire `connection_state`. Le [contrat Modbus direct](docs/DIRECT_REGISTER_CONTRACT.md) sépare les propositions des collègues, les conventions fictives et les inconnues matérielles. Les registres 130–145 sont fictifs ; aucune cartographie M340 n'est validée. Les analyses PDF antérieures restent référencées par nom, pages et empreinte ; les originaux ne sont pas distribués tant que leurs droits ne sont pas établis.
+Les [interfaces ROS 2](docs/ROS2_INTERFACES.md) recensent exactement **18 services et 40 topics Bool métier**, dont les 14 services/26 capteurs d’origine, plus le diagnostic complémentaire `connection_state`. Le [contrat Modbus direct](docs/DIRECT_REGISTER_CONTRACT.md) sépare les propositions des collègues, les conventions fictives et les inconnues matérielles. Les affectations CP/CPI/position 130–145 du mock sont fictives et distinctes du profil matériel provisoire ; aucune cartographie M340 n'est validée. Les analyses PDF antérieures restent référencées par nom, pages et empreinte ; les originaux ne sont pas distribués tant que leurs droits ne sont pas établis.
 
-Pour ajouter un composant, suivre [TEAM_INTEGRATION](docs/TEAM_INTEGRATION.md). Les packages orchestrateur, simulation et bringup sont proposés, absents et non implémentés. Employer des namespaces et configurations distincts par circuit. Le dossier [plc](plc/README.md) explique les livrables attendus du responsable automate.
+Pour ajouter un composant, suivre [TEAM_INTEGRATION](docs/TEAM_INTEGRATION.md). Les packages orchestrateur, simulation et bringup restent proposés et absents ; la supervision du collègue est intégrée à la racine sans nouveau package. Employer des namespaces et configurations distincts par circuit. Le dossier [plc](plc/README.md) explique les livrables attendus du responsable automate.
 
 **Points documentaires à valider avec l’équipe** : droits des auteurs sur les sources et analyses, choix de licence (métadonnées actuelles TODO), diffusion des documents dérivés. Aucun droit sur les documents tiers n'est supposé. Les secrets, adresses de production et configurations locales ne doivent pas entrer dans Git. La publication initiale est enregistrée dans le [rapport du dépôt commun](docs/REPOSITORY_PUBLICATION.md). Cette mise à jour documentaire ne réalise aucun nouveau commit ou push.
 
 ## Démonstration manuelle — quatre terminaux Ubuntu
 
-**Proposition de procédure, à exécuter par l'utilisateur** dans le clone validé ; aucune démonstration manuelle encore rapportée. Arrêter normalement avec Ctrl+C les anciennes instances de ce démonstrateur avant de réutiliser 127.0.0.1:15030. Un seul serveur fictif et un seul driver utilisent ce profil. Aucun automate réel.
+**Proposition de procédure, à exécuter par l'utilisateur** dans le clone validé ; la démonstration intégrée par injections a réussi selon l’utilisateur (voir le rapport IHM). Arrêter normalement avec Ctrl+C les anciennes instances de ce démonstrateur avant de réutiliser 127.0.0.1:15030. Un seul serveur fictif et un seul driver utilisent ce profil. Aucun automate réel.
 
 Dans **chacun des quatre terminaux**, commencer par ce bloc (adapter seulement le chemin du clone si nécessaire) :
 
@@ -152,7 +181,7 @@ ros2 service type /conveyor/a1/set_direction
 ros2 topic info /conveyor/ps1
 ```
 
-Attendu : 14 services métier SetBool, 26 topics métier Bool et le diagnostic complémentaire connection_state (String). Les interfaces ROS internes, dont les services de paramètres, ne font pas partie de ces 14 services. La liste exhaustive est dans [ROS2_INTERFACES](docs/ROS2_INTERFACES.md).
+Attendu avec le profil courant : 18 services métier SetBool, 40 topics métier Bool et le diagnostic complémentaire connection_state (String). Les interfaces ROS internes, dont les services de paramètres, ne font pas partie de ces 18 services. La liste exhaustive est dans [ROS2_INTERFACES](docs/ROS2_INTERFACES.md).
 
 Toujours dans le terminal 3, exécuter les commandes suivantes **une par une**, en contrôlant la réponse et le résultat avant de poursuivre. A1 à droite :
 
@@ -212,3 +241,5 @@ Sur le poste initial seulement :
 ```
 
 Un clone contient les anciennes sources et tests, mais pas cette archive ni les PDF originaux ; ce contrôle local n'est donc pas un prérequis d'installation ou de validation du clone.
+
+La préparation de publication, la liste exacte des fichiers et les commandes de commit manuel figurent dans le [rapport IHM](docs/IHM_INTEGRATION_REPORT.md#préparation-de-publication). `AGENTS.md` est supprimé à la demande de l’utilisateur.

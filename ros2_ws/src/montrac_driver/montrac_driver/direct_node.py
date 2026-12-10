@@ -7,7 +7,7 @@ from rclpy.node import Node
 from rcl_interfaces.msg import SetParametersResult
 from std_msgs.msg import Bool, String
 from std_srvs.srv import SetBool
-from .direct_config import load_config, services
+from .direct_config import load_config, services, observations
 from .direct_bridge import DirectBridge
 
 
@@ -19,7 +19,7 @@ class DirectNode(Node):
         self.config=load_config(self.get_parameter('config_path').value)
         # Le launch charge namespace depuis le YAML ; remapping ROS explicite permis.
         self.bridge=DirectBridge(self.config,self.get_parameter('uncertainty_path').value)
-        self.business_publishers={n:self.create_publisher(Bool,n,10) for n in self.config['sensors']}
+        self.business_publishers={n:self.create_publisher(Bool,n,10) for n in observations(self.config)}
         self.connection=self.create_publisher(String,'connection_state',10)
         self.group=ReentrantCallbackGroup()
         self.command_services=[self.create_service(SetBool,name,self._callback(name),callback_group=self.group)

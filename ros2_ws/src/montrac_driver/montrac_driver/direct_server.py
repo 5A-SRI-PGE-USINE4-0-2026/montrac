@@ -31,9 +31,10 @@ class DirectServer:
             self.commands[addr]=('switches',name)
             self.registers[addr]=self.registers[addr+1]=int(not item['active_high'])
             self.set_sensor(name+'/left',True)
-        for name,item in self.config['stops'].items():
-            addr=item['command_mw']+delta
-            self.commands[addr]=('stops',name); self.registers[addr]=int(not item['active_high'])
+        for group in ('stops', 'indexers'):
+            for name,item in self.config.get(group, {}).items():
+                addr=item['command_mw']+delta
+                self.commands[addr]=(group,name); self.registers[addr]=int(not item['active_high'])
 
     def set_sensor(self,name,value):
         if name not in self.sensors or type(value) is not bool: raise ValueError('Capteur/valeur invalide')

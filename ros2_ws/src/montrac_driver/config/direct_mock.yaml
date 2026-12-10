@@ -1,4 +1,4 @@
-# Profil fictif uniquement ; adresses supplémentaires inventées pour les essais.
+# Provisoire ; matériel interdit. PI : convention fictive à valider.
 profile: mock
 namespace: /conveyor
 host: 127.0.0.1
@@ -135,4 +135,17 @@ sensors:
     active_high: true
   a12/left:
     feedback_mw: 145
+    active_high: true
+indexers:
+  pi1:
+    command_mw: 150
+    active_high: true
+  pi2:
+    command_mw: 151
+    active_high: true
+  pi7:
+    command_mw: 152
+    active_high: true
+  pi8:
+    command_mw: 153
     active_high: true

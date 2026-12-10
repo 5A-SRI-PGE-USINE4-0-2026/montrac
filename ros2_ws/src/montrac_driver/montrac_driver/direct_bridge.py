@@ -7,7 +7,7 @@ from pathlib import Path
 from threading import Event, Lock, Thread
 import time
 from pymodbus.client import ModbusTcpClient
-from .direct_config import blocks, services, validate
+from .direct_config import blocks, services, validate, observations
 
 
 class DirectBridge:
@@ -84,8 +84,8 @@ class DirectBridge:
 
     def _poll(self):
         observed_at=time.monotonic()  # Âge conservateur du début du cycle multibloc.
-        c=self.config; delta=c['mw_to_pdu_delta']
-        addresses={n:i['feedback_mw']+delta for n,i in c['sensors'].items() if i['feedback_mw'] is not None}
+        c=self.config; delta=c['mw_to_pdu_delta']; observed=observations(c)
+        addresses={n:i['feedback_mw']+delta for n,i in observed.items() if i['feedback_mw'] is not None}
         raw={}
         for start,count in blocks(addresses.values()):
             response=self._checked(self.client.read_holding_registers(start,count=count,device_id=c['unit_id']))
@@ -94,7 +94,7 @@ class DirectBridge:
         values={}; invalid=[]
         for name,addr in addresses.items():
             if raw[addr] not in (0,1): invalid.append(name); continue
-            values[name]=bool(raw[addr]) == c['sensors'][name]['active_high']
+            values[name]=bool(raw[addr]) == observed[name]['active_high']
         for name in c['switches']:
             if values.get(name+'/right') and values.get(name+'/left'):
                 invalid.append(name+': capteurs droite/gauche incohérents')

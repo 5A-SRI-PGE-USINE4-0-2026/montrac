@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import time
 import pytest
-from montrac_driver.direct_config import load_config, validate, services, blocks, SENSORS
+from montrac_driver.direct_config import load_config, validate, services, blocks, SENSORS, observations
 from montrac_driver.direct_bridge import DirectBridge
 from montrac_driver.direct_node import DirectNode
 from montrac_driver.direct_server import DirectServer
@@ -44,7 +44,7 @@ def wait(predicate):
     raise AssertionError('Échéance')
 
 def test_inventory(config):
-    assert len(services(config))==14 and len(config['sensors'])==26
+    assert len(services(config))==18 and len(config['sensors'])==26
     assert set(config['sensors'])==set(SENSORS)
     assert blocks([1,2,4,4,5])==[(1,2),(4,2)]
 
@@ -52,7 +52,7 @@ def test_hardware():
     p=CONFIG/'direct_hardware_provisional.yaml'
     with pytest.raises(ValueError,match='interdit'): load_config(p)
     c=load_config(p,executable=False)
-    assert sum(i['feedback_mw'] is None for i in c['sensors'].values())==16
+    assert sum(i['feedback_mw'] is None for i in c['sensors'].values())==0
     assert c['host'] is None and c['mw_to_pdu_delta'] is None
 
 @pytest.mark.parametrize('key,value',[('host','192.0.2.1'),('port',502),('port',True),('unit_id',0),('poll_hz',0),('timeout',float('nan')),('namespace','/bad-name'),('mw_to_pdu_delta',65535),('command_mode','pulse')])
@@ -84,7 +84,7 @@ def test_unknown_polarity_invalid_and_inconsistent(bridge):
     bridge._poll(); values,state=bridge.snapshot()
     assert values['ps1'] is True
     assert 'ps2' not in values and 'cp1' not in values and 'a1/right' not in values
-    assert bridge.client.reads==[(120,10),(131,15)]
+    assert bridge.client.reads==[(110,20),(131,15),(150,4)]
     assert 'incohérents' in state['error']
     bridge.sample_at-=1
     assert bridge.snapshot()[0]=={}
@@ -192,8 +192,8 @@ def test_exact_dynamic_creation(config,monkeypatch):
     assert set(declared_services)==set(services(config))
     assert all(kind is SetBool for kind,callback in declared_services.values())
     assert publishers.pop('connection_state') is String
-    assert set(publishers)==set(SENSORS) and all(t is Bool for t in publishers.values())
-    assert len(node.command_services)==14
+    assert set(publishers)==set(observations(config)) and all(t is Bool for t in publishers.values())
+    assert len(node.command_services)==18
 
 @pytest.mark.parametrize('change',[lambda c:c['sensors']['ps1'].update(active_high=1),
     lambda c:c['sensors']['ps1'].update(feedback_mw=101),
@@ -262,15 +262,17 @@ def test_remapped_yaml_two_independent_circuits(config, tmp_path):
                             active_high=False)
             for i, item in enumerate(raw['stops'].values()):
                 item.update(command_mw=shift+100+3*i, active_high=False)
+            for i, item in enumerate(raw['indexers'].values()):
+                item.update(command_mw=shift+150+3*i, active_high=False)
             for i, item in enumerate(raw['sensors'].values()):
                 item.update(feedback_mw=shift+200+3*i, active_high=False)
             path = tmp_path/f'circuit{circuit}.yaml'
             path.write_text(yaml.safe_dump(raw))
             c = load_config(path)
             client = CaptureClient(c['host'])
-            expected = {name: i % 2 == 0 for i, name in enumerate(c['sensors'])}
+            expected = {name: i % 2 == 0 for i, name in enumerate(observations(c))}
             client.words = {item['feedback_mw']+7: int(not expected[name])
-                            for name, item in c['sensors'].items()}
+                            for name, item in observations(c).items()}
             def factory(host, _client=client, **kwargs):
                 _client.host = host
                 _client.options = kwargs
@@ -290,13 +292,14 @@ def test_remapped_yaml_two_independent_circuits(config, tmp_path):
                     address = item['right_mw' if group == 'switches' else 'command_mw']+7
                     words = ([0, 1] if value else [1, 0]) if group == 'switches' else [int(not value)]
                     assert client.writes[-1] == (address, words)
-            assert len(client.writes) == 28
+            assert len(client.writes) == 36
             assert set(client.device_ids) == {6+circuit}
             assert set(client.reads) == set(blocks(client.words))
             # Le faux PLC construit la même carte depuis ce YAML, sans le démarrer.
             server = DirectServer(load_config(path))
             assert set(server.commands) == {addr for addr, words in client.writes}
-            assert set(server.sensors.values()) == set(client.words)
+            assert set(server.sensors.values()) <= set(client.words)
+            assert set(server.sensors.values()) == {i['feedback_mw']+7 for i in c['sensors'].values()}
         assert bridges[0].config['namespace'] != bridges[1].config['namespace']
         assert bridges[0].path != bridges[1].path
         assert set(addr for addr, words in clients[0].writes).isdisjoint(

@@ -48,7 +48,7 @@ def test_tcp_all_commands_sensors(network,tmp_path,remapped):
     if remapped:
         # Seul le fichier de configuration change, vrai PyModbus/TCP obligatoire.
         raw=load_config(ROOT/'ros2_ws/src/montrac_driver/config/direct_mock.yaml')
-        for group in ('switches','stops','sensors'):
+        for group in ('switches','stops','indexers','sensors'):
             for item in raw[group].values():
                 for key in item:
                     if key.endswith('_mw') and item[key] is not None:
@@ -68,7 +68,7 @@ def test_tcp_all_commands_sensors(network,tmp_path,remapped):
                 item=c[group][equipment]
                 expected=(item['right_mw'],[1,0] if value else [0,1]) if group=='switches' else (item['command_mw'],[int(value)])
                 assert server.server.requests[-1]==(16,expected[0]+c['mw_to_pdu_delta'],expected[1])
-        assert len(server.server.requests)==28
+        assert len(server.server.requests)==36
         async def change():
             for n in c['sensors']: server.server.set_sensor(n,False)
             server.server.set_sensor('ps1',True)
@@ -76,7 +76,7 @@ def test_tcp_all_commands_sensors(network,tmp_path,remapped):
         server.call(change())
         eventually(lambda:b.snapshot()[0].get('cp1') is True)
         values=b.snapshot()[0]
-        assert len(values)==26 and values['ps1'] is True
+        assert len(values)==40 and values['ps1'] is True
     finally: b.stop()
 
 

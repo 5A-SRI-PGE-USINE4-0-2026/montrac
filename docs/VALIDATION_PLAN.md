@@ -1,3 +1,38 @@
+# Validation de l’intégration IHM — 10 décembre 2026
+
+**Déclaré par l'utilisateur — Ubuntu, branche `feature/integration-ihm`, avant les corrections d'affichage du 10 décembre** : deux packages compilés en **2,53 s** ; `scripts/validate_ihm.sh` : **123 passed in 19.73s** ; historiques : **75 passed in 0.67s**, soit **198 tests réussis, dont les sept scénarios réseau**. Démonstration graphique réussie : faux automate, passerelle, IHM et diagnostics ; A1 droite/gauche, ST1 et PI1 manuels ; PS1 → NAV_1, destination T3_P3, orientation A1 et passage ST1 ; injections PS2/CPI1 → arrivée détectée et demande PI1. Coupure : observations indisponibles et pilotage désactivé ; reconnexion : observations seules, sans réactivation automatique. Ces injections fictives ne valident aucun déplacement physique de navette.
+
+**Déclaré par l'utilisateur — validation finale sous Ubuntu du 10 décembre 2026, après les quatre corrections d'affichage** : compilation des deux packages ROS 2 en **2,43 secondes** ; `scripts/validate_ihm.sh` : **127 passed in 19.99s** ; tests historiques : **75 passed in 0.67s** ; total **202 tests réussis, dont les sept scénarios réseau**. `git diff --check` : aucune erreur. Suppression de `AGENTS.md` confirmée par l'utilisateur. Ces résultats sont fournis depuis Ubuntu ; l'agent n'a pas relancé les tests lors de cette mise à jour documentaire.
+
+**Confirmé localement — après correction** : **195 passed in 2.95s**, sans sockets (58 directs + 62 intégration/adaptateur + 75 historiques). Quatre cas de non-régression ajoutés, dont le rendu Tk exercé avec doubles de widgets sans fenêtre. Aucun résultat TCP/DDS ni démonstration graphique post-correction exécuté par l'agent. Le total **202** (127 intégrés/directs + 75 historiques) est désormais acquis sous Ubuntu selon le résultat utilisateur ci-dessus.
+
+**À valider** : contrôle visuel des quatre affichages corrigés ; aucun résultat utilisateur fourni pour ces nouveaux contrôles visuels. Contrats, Ladder, mécanique et sécurité physique restent à valider séparément ; profil matériel toujours interdit. Aucun commit/push/merge automatique.
+
+Depuis la racine du dépôt sous Ubuntu, sans serveur manuel :
+
+```bash
+bash scripts/build_ros.sh
+bash scripts/validate_ihm.sh
+source scripts/ros_env.sh
+python -m pytest -q tests/test_protocol.py tests/test_model.py tests/test_journal.py tests/test_deadlines.py ros2_ws/src/montrac_driver/test/test_unit.py
+```
+
+**Résultat acquis selon l’utilisateur après correction** : 127 cas directs/intégration, puis 75 historiques accessibles, soit **202 réussites** pour ce périmètre. Rapports détaillés optionnels : ajouter `--junitxml=.runtime/ihm_validation.xml` au script de validation et un chemin distinct à la commande des tests historiques. Les suites historiques TCP/action sont conservées et suspendues ; elles ne sont pas relancées par cette procédure.
+
+Contrôles des sept cas réseau : deux cartes YAML (originale/déplacée), réponse perdue sans rejeu y compris redémarrage, coupure sans commande de repli, interfaces ROS DDS, chaîne adaptateur/supervision sans Tk et chaîne avec réponse perdue. PyModbus et TCP réels, DDS réel, uniquement boucle locale. Les assertions d'inventaire des cas existants incluent désormais 18 services et 40 observations ; les vérifications originales ne sont pas supprimées.
+
+Les nouveaux tests sans sockets couvrent correspondances des méthodes, 26 capteurs et 14 retours de consigne, JSON compatible, fraîcheur/diagnostic/perte de disponibilité, refus/timeout/réponse tardive, marqueur persistant, déduplication, contradictions et délai de transition, concurrence sans file, namespace, démarrage/arrêt avec doubles ROS, couche historique interdite, adresses PI déplacées et polarités. La supervision est exercée sans Tk.
+
+**Conservation locale** : `.venv/bin/python scripts/verify_ihm_preservation.py` et `.venv/bin/python scripts/verify_direct_preservation.py`. Le premier vérifie neuf originaux archivés et les six fichiers Unity inchangés ; les archives locales sont ignorées et ne sont pas des prérequis d'un clone.
+
+**À revalider manuellement après correction** : « ROS INDISPONIBLE » en coupure, effacement du message d’attente au retour de ROS PRET, diagnostic PI1 relue ACTIVE puis INACTIVE même pilotage décoché, robot P3 et navettes gris pendant la coupure. Vérifier de nouveau l’absence de reprise automatique. La démonstration initiale est acquise selon le résultat utilisateur ci-dessus. Commandes en terminaux distincts dans le [rapport IHM](IHM_INTEGRATION_REPORT.md#démonstration-manuelle-sous-ubuntu--à-exécuter-par-lutilisateur). Conserver tous les marqueurs ; aucune suppression pour faire passer un essai. Aucun matériel, merge, commit ou push.
+
+---
+
+## Historique de la validation directe antérieure — état au 8 décembre 2026
+
+Les résultats et prochaines étapes ci-dessous décrivent les révisions antérieures ; l'état courant et les commandes d'intégration figurent ci-dessus.
+
 # Validation de la passerelle directe — 8 décembre 2026
 
 **Périmètre autorisé** : faux PLC complet sur 127.0.0.1, aucun matériel ni réseau industriel. Le [plan précédent](legacy_34_registers/VALIDATION_PLAN.md) reste historique ; ses résultats ne valident pas la voie directe. La stabilisation de l'ancien protocole est suspendue.

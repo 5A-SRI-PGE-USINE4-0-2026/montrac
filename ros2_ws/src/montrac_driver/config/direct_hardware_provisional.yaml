@@ -1,4 +1,4 @@
-# Propositions collègues ; exécution interdite.
+# Provisoire ; matériel interdit. PI : convention fictive à valider.
 profile: hardware_provisional
 namespace: /conveyor
 host: null
@@ -89,50 +89,63 @@ sensors:
     feedback_mw: 129
     active_high: true
   cp1:
-    feedback_mw: null
+    feedback_mw: 140
     active_high: true
   cp2:
-    feedback_mw: null
+    feedback_mw: 141
     active_high: true
   cp9:
-    feedback_mw: null
+    feedback_mw: 142
     active_high: true
   cp10:
-    feedback_mw: null
+    feedback_mw: 143
     active_high: true
   cpi1:
-    feedback_mw: null
+    feedback_mw: 130
     active_high: true
   cpi2:
-    feedback_mw: null
+    feedback_mw: 131
     active_high: true
   cpi7:
-    feedback_mw: null
+    feedback_mw: 132
     active_high: true
   cpi8:
-    feedback_mw: null
+    feedback_mw: 133
     active_high: true
   a1/right:
-    feedback_mw: null
+    feedback_mw: 160
     active_high: true
   a1/left:
-    feedback_mw: null
+    feedback_mw: 170
     active_high: true
   a2/right:
-    feedback_mw: null
+    feedback_mw: 161
     active_high: true
   a2/left:
-    feedback_mw: null
+    feedback_mw: 171
     active_high: true
   a11/right:
-    feedback_mw: null
+    feedback_mw: 162
     active_high: true
   a11/left:
-    feedback_mw: null
+    feedback_mw: 172
     active_high: true
   a12/right:
-    feedback_mw: null
+    feedback_mw: 163
     active_high: true
   a12/left:
-    feedback_mw: null
+    feedback_mw: 173
+    active_high: true
+indexers:
+  pi1:
+    command_mw: 150
+    active_high: true
+  pi2:
+    command_mw: 151
+    active_high: true
+  pi7:
+    command_mw: 152
+    active_high: true
+  pi8:
+    command_mw: 153
     active_high: true

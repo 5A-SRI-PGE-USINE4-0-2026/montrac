@@ -5,6 +5,7 @@ import re
 import yaml
 
 SWITCHES = ('a1', 'a2', 'a11', 'a12')
+INDEXERS = ('pi1', 'pi2', 'pi7', 'pi8')
 STOPS = tuple(f'st{x}' for x in (1, 2, 3, 4, 5, 20, 21, 22, 23, 24))
 SENSORS = (tuple(f'ps{x}' for x in (1, 2, 3, 4, 5, 20, 21, 22, 23, 24))
            + ('cp1', 'cp2', 'cp9', 'cp10', 'cpi1', 'cpi2', 'cpi7', 'cpi8')
@@ -39,8 +40,11 @@ def validate(raw, *, executable=True):
         raise ValueError('Décalage PDU invalide')
     if mock and delta is None:
         raise ValueError('Décalage PDU requis')
+    c.setdefault('indexers', {})
+    if c['indexers'] and set(c['indexers']) != set(INDEXERS):
+        raise ValueError('Inventaire indexers invalide')
     used = set()
-    for group, names, fields in [('switches', SWITCHES, ('right_mw','left_mw')), ('stops', STOPS, ('command_mw',)), ('sensors', SENSORS, ('feedback_mw',))]:
+    for group, names, fields in [('switches', SWITCHES, ('right_mw','left_mw')), ('stops', STOPS, ('command_mw',)), ('indexers', tuple(c['indexers']), ('command_mw',)), ('sensors', SENSORS, ('feedback_mw',))]:
         if not isinstance(c.get(group),dict) or set(c[group]) != set(names):
             raise ValueError(f'Inventaire {group} invalide')
         for name, item in c[group].items():
@@ -63,7 +67,8 @@ def validate(raw, *, executable=True):
 
 def services(c):
     return {**{f'{s}/set_direction': ('switches',s) for s in c['switches']},
-            **{f'{s}/set_release': ('stops',s) for s in c['stops']}}
+            **{f'{s}/set_release': ('stops',s) for s in c['stops']},
+            **{f'{s}/set_index': ('indexers',s) for s in c.get('indexers', {})}}
 
 
 def blocks(addresses):
@@ -73,3 +78,11 @@ def blocks(addresses):
             start,count=result[-1]; result[-1]=(start,count+1)
         else: result.append((addr,1))
     return result
+
+
+def observations(c):
+    """Capteurs et valeurs relues des registres de commande, jamais positions ST/PI."""
+    return {**c['sensors'], **{
+        f'{name}/{suffix}': dict(feedback_mw=item['command_mw'], active_high=item['active_high'])
+        for group, suffix in (('stops', 'release_commanded'), ('indexers', 'index_commanded'))
+        for name, item in c.get(group, {}).items()}}
