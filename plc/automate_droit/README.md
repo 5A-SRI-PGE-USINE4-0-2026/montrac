@@ -1,10 +1,11 @@
 # Documentation Automate Montrac — Interface Modbus TCP pour ROS 2
 
-> **Projet Unity Pro** : `automate_droit_staubli.stu` (version `0.0.58`, Unity Pro `V12.0`)  
+> **Projet Unity Pro** : [`automate_droit_staubli.stu`](./programme/automate_droit_staubli.stu) (version `0.0.58`, Unity Pro `V12.0`)  
 > **Automate cible** : Schneider Electric Modicon M340 — `BMX P34 2020` (firmware `V2.7`)  
 > **Adresse IP Automate** : `10.100.12.122` (Modbus TCP, port `502`)  
 > **Atelier** : Cellule flexible Montrac (MFJA) — Zone **Robot 1 (Kuka : P1/P2)** & **Robot 2 (Stäubli : P3/P4)**  
-> **Fichier de variables commentées (import Unity Pro)** : [`automate_droit_staubli_variables_commentees.xsy`](./automate_droit_staubli_variables_commentees.xsy)
+> **Fichier de variables commentées (import Unity Pro)** : [`automate_droit_staubli_variables_commentees.xsy`](./programme/automate_droit_staubli_variables_commentees.xsy)  
+> **Organisation du dossier** : [`programme/`](./programme/) contient le projet Unity Pro (`.stu`), l'archive (`.sta`) et l'export de variables (`.xsy`).
 
 ---
 
@@ -82,7 +83,7 @@ flowchart LR
 ### Correspondance Postes de travail ↔ Robots ↔ Capteurs / Actionneurs
 
 | Poste | Robot | Rail | Capteur présence | Stop | Indexage (actionneur) | Indexage (capteur) |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **P1** | Robot 1 (Yaskawa) | `SR1` | `PS22` (`%MW127`) | `ST22` (`%MW117`) | `PI8` (`%MW153`) | `CPI8` (`%MW133`) |
 | **P2** | Robot 1 (Yaskawa) | `SR1` | `PS21` (`%MW126`) | `ST21` (`%MW116`) | `PI7` (`%MW152`) | `CPI7` (`%MW132`) |
 | **P3** | Robot 2 (Stäubli) | `SR2` | `PS2` (`%MW121`) | `ST2` (`%MW111`) | `PI1` (`%MW150`) | `CPI1` (`%MW130`) |
@@ -119,6 +120,39 @@ Le programme exécuté dans la tâche principale cyclique **`MAST`** est découp
 Les 4 sections d'aiguillage implémentent exactement la même logique Ladder à 4 réseaux :
 
 <img width="641" height="358" alt="image" src="https://github.com/user-attachments/assets/ac22a27a-7a3e-4367-94c3-0fbb570145cd" />
+
+#### Exemple de schéma d'action — Aiguillage A1 (orientation à droite vers SR2)
+
+```mermaid
+sequenceDiagram
+    participant ROS2 as Superviseur ROS 2 (Modbus TCP)
+    participant PLC as Automate M340 (section aiguillageA1)
+    participant HW as Aiguillage A1 et capteurs (S4 / SR2)
+
+    Note over ROS2,HW: Préconditions : navette arrêtée (ST1 = 0 sur %MW110, PS1 = 1 sur %MW120 si présente),<br/>modbusA1G == 0 (%MW102) et aucune navette engagée sur A1
+    ROS2->>PLC: Écriture modbusA1D = 1 (%MW101)
+    Note right of ROS2: Réponse Modbus positive ≠ fin physique
+
+    PLC->>HW: V1 = 0 (%Q0.4.2), D1 = 1 (%Q0.4.3 déverrouille), R1D = 1 (%Q0.4.0 tourne à droite)
+    loop Polling FC03 (%MW101..%MW173)
+        ROS2->>PLC: Lecture des registres d'état
+        PLC-->>ROS2: modbusA1D = 1, modbusD1D = 0
+    end
+
+    HW-->>PLC: Fin de course D1D = 1 (%I0.2.5)
+    PLC->>PLC: Auto-reset modbusA1D := 0, recopie modbusD1D = 1 (%MW160)
+    PLC->>HW: R1D = 0, D1 = 0, V1 = 1 (%Q0.4.2 verrouille)
+
+    ROS2->>PLC: Lecture FC03 : modbusA1D = 0, modbusA1G = 0, modbusD1D = 1 (%MW160)
+    Note over ROS2: Aucun capteur physique de verrouillage sur V1 :<br/>attendre le délai mécanique (~150-300 ms, à valider sur matériel)
+
+    ROS2->>PLC: Écriture modbusST1 = 1 (%MW110)
+    PLC->>HW: ST1 = 1 (%Q0.4.8 ouverture stop)
+    HW-->>PLC: Capteur aval CP1 (%I0.2.7) : 0 -> 1 -> 0 (recopié sur modbusCP1, %MW140)
+    ROS2->>PLC: Remise modbusST1 = 0 (%MW110) si arrêt de la navette suivante requis
+```
+
+> **Correspondance symétrique pour A1 à gauche (voie bypass `S5`)** : commander `modbusA1G = 1` (`%MW102`, après vérification `modbusA1D == 0`) → rotation `R1G` (`%Q0.4.1`) jusqu'à la fin de course `D1G` (`%I0.2.6` → `modbusD1G`, `%MW170`), puis passage surveillé par le capteur aval `CP2` (`%I0.2.12` → `modbusCP2`, `%MW141`).
 
 ---
 
