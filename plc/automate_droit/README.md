@@ -61,25 +61,6 @@ Les navettes autonomes circulent **toujours dans le sens inverse des aiguilles d
 
 Cet automate contrôle les **4 aiguillages (`A1`, `A2`, `A11`, `A12`)**, les **10 zones de stop (`PS1..5`, `PS20..24`)**, les **4 capteurs aval (`CP1`, `CP2`, `CP9`, `CP10`)** et les **4 zones d'indexage (`P1`, `P2`, `P3`, `P4`)** desservies par les robots **Yaskawa (Robot 1)** et **Stäubli (Robot 2)**.
 
-```mermaid
-flowchart LR
-    subgraph HAUT["Zone Robot 1 : Kuka (Postes P1 & P2 — sens droite vers gauche)"]
-        S2["Rail S2<br/>PS20 / ST20"] --> A11{"Aiguillage A11<br/>Droite (D11D) -> SR1<br/>Gauche (D11G) -> S3"}
-        A11 -->|Droite : SR1 travail| CP9["CP9"] --> P2["Poste P2<br/>PS21 / ST21<br/>PI7 / CPI7"] --> P1["Poste P1<br/>PS22 / ST22<br/>PI8 / CPI8"] --> PS24["PS24 / ST24"] --> A12{"Aiguillage A12<br/>Droite (D12D) <- SR1<br/>Gauche (D12G) <- S3"}
-        A11 -->|Gauche : S3 bypass| CP10["CP10"] --> PS23["PS23 / ST23"] --> A12
-    end
-
-    A12 --> S4["Rail S4<br/>PS1 / ST1"]
-
-    subgraph BAS["Zone Robot 2 : Stäubli (Postes P3 & P4 — sens gauche vers droite)"]
-        S4 --> A1{"Aiguillage A1<br/>Droite (D1D) -> SR2<br/>Gauche (D1G) -> S5"}
-        A1 -->|Droite : SR2 travail| CP1["CP1"] --> P3["Poste P3<br/>PS2 / ST2<br/>PI1 / CPI1"] --> P4["Poste P4<br/>PS3 / ST3<br/>PI2 / CPI2"] --> PS5["PS5 / ST5"] --> A2{"Aiguillage A2<br/>Droite (D2D) <- SR2<br/>Gauche (D2G) <- S5"}
-        A1 -->|Gauche : S5 bypass| CP2["CP2"] --> PS4["PS4 / ST4"] --> A2
-    end
-
-    A2 --> S6["Rail S6 (vers reste de l'atelier / S13)"]
-```
-
 ### Correspondance Postes de travail ↔ Robots ↔ Capteurs / Actionneurs
 
 | Poste | Robot | Rail | Capteur présence | Stop | Indexage (actionneur) | Indexage (capteur) |
@@ -125,34 +106,27 @@ Les 4 sections d'aiguillage implémentent exactement la même logique Ladder à 
 
 ```mermaid
 sequenceDiagram
-    participant ROS2 as Superviseur ROS 2 (Modbus TCP)
-    participant PLC as Automate M340 (section aiguillageA1)
-    participant HW as Aiguillage A1 et capteurs (S4 / SR2)
+    participant ROS2 as ROS 2
+    participant PLC as Automate M340 (aiguillageA1)
+    participant HW as Aiguillage A1
 
-    Note over ROS2,HW: Préconditions : navette arrêtée (ST1 = 0 sur %MW110, PS1 = 1 sur %MW120 si présente),<br/>modbusA1G == 0 (%MW102) et aucune navette engagée sur A1
-    ROS2->>PLC: Écriture modbusA1D = 1 (%MW101)
-    Note right of ROS2: Réponse Modbus positive ≠ fin physique
-
-    PLC->>HW: V1 = 0 (%Q0.4.2), D1 = 1 (%Q0.4.3 déverrouille), R1D = 1 (%Q0.4.0 tourne à droite)
-    loop Polling FC03 (%MW101..%MW173)
-        ROS2->>PLC: Lecture des registres d'état
-        PLC-->>ROS2: modbusA1D = 1, modbusD1D = 0
-    end
-
-    HW-->>PLC: Fin de course D1D = 1 (%I0.2.5)
-    PLC->>PLC: Auto-reset modbusA1D := 0, recopie modbusD1D = 1 (%MW160)
-    PLC->>HW: R1D = 0, D1 = 0, V1 = 1 (%Q0.4.2 verrouille)
-
-    ROS2->>PLC: Lecture FC03 : modbusA1D = 0, modbusA1G = 0, modbusD1D = 1 (%MW160)
-    Note over ROS2: Aucun capteur physique de verrouillage sur V1 :<br/>attendre le délai mécanique (~150-300 ms, à valider sur matériel)
-
-    ROS2->>PLC: Écriture modbusST1 = 1 (%MW110)
-    PLC->>HW: ST1 = 1 (%Q0.4.8 ouverture stop)
-    HW-->>PLC: Capteur aval CP1 (%I0.2.7) : 0 -> 1 -> 0 (recopié sur modbusCP1, %MW140)
-    ROS2->>PLC: Remise modbusST1 = 0 (%MW110) si arrêt de la navette suivante requis
+    Note over ROS2,HW: Stop amont fermé (ST1 = 0) et modbusA1G = 0
+    ROS2->>PLC: modbusA1D = 1
+    PLC->>HW: Déverrouiller (D1 = 1, V1 = 0)
+    PLC->>HW: Rotation droite (R1D = 1)
+    HW-->>PLC: Fin de course droite (D1D = 1)
+    PLC->>PLC: Auto-reset (modbusA1D = 0)
+    PLC->>HW: Verrouiller (R1D = 0, D1 = 0, V1 = 1)
+    PLC-->>ROS2: modbusA1D = 0, modbusD1D = 1
+    ROS2->>PLC: Ouvrir stop (modbusST1 = 1)
+    PLC->>HW: Passage libre (ST1 = 1)
+    HW-->>PLC: Passage navette détecté (CP1)
+    ROS2->>PLC: Fermer stop (modbusST1 = 0)
 ```
 
-> **Correspondance symétrique pour A1 à gauche (voie bypass `S5`)** : commander `modbusA1G = 1` (`%MW102`, après vérification `modbusA1D == 0`) → rotation `R1G` (`%Q0.4.1`) jusqu'à la fin de course `D1G` (`%I0.2.6` → `modbusD1G`, `%MW170`), puis passage surveillé par le capteur aval `CP2` (`%I0.2.12` → `modbusCP2`, `%MW141`).
+> **Pour A1 à gauche (voie bypass `S5`)** : `modbusA1G` → `R1G` → fin de course `D1G` (`modbusD1G`) → capteur aval `CP2` (`modbusCP2`).
+>
+> **Rappel** : aucun capteur physique de verrouillage n'existe sur `V1` ; une réponse Modbus positive ne prouve pas la fin physique du mouvement.
 
 ---
 
